@@ -3,8 +3,9 @@
 Data: `public/data/hero-stats.json`, written by `npm run fetch-data` (or `node scripts/fetch-data.mjs --hero-stats-only`,
 a few seconds). One row per hero: `wins` and `matches` from `api.deadlock-api.com/v1/analytics/hero-stats` with
 `min_average_badge=90` (Phantom and above) since the latest patch (`PATCH_NAME` / `PATCH_SINCE` in
-`scripts/fetch-data.mjs`, now 09-29-2026 from 20:00 UTC; bump both when a new patch lands, titles at
-`api.deadlock-api.com/v1/patches`). Older games are left out so the lists show the game as it plays now.
+`scripts/fetch-data.mjs`, now 11-26-2026 from 18:00 UTC; bump both when a new patch lands. Patch titles and times
+come from the Steam news feed for app 1422450 (`api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1422450&feeds=steam_community_announcements`);
+`api.deadlock-api.com/v1/patches` can lag by weeks). The page names the patch by `PATCH_NAME`'s day. Older games are left out so the lists show the game as it plays now.
 
 Rule (`src/tiers.ts`): win rate = wins / matches x 100. Tier by win rate:
 

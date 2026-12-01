@@ -1067,6 +1067,11 @@ try {
     {
       const labels = await page.$$eval('.tier-switch button', (bs) => bs.map((b) => b.textContent));
       check('tier list: no Corrupted Items switch (corruption hidden)', labels.join('|') === 'Heroes|Items', labels.join('|'));
+      // the header names the patch by its own day (hero-stats.patch is MM-DD-YYYY), not the day after
+      const [mm, dd, yyyy] = stats.patch.split('-').map(Number);
+      const want = `since the ${dd} ${new Date(Date.UTC(yyyy, mm - 1, dd, 12)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })} ${yyyy} patch`;
+      const head = await page.$eval('main.tiers', (m) => m.innerText);
+      check('tier list: header names the patch day from the data', head.includes(want), `want "${want}"`);
     }
     // item list: same page, picked with the Heroes / Items switch
     const [items, istats] = await page.evaluate(() =>

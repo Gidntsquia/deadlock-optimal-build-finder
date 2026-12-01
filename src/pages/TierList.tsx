@@ -216,8 +216,14 @@ export function TierList({ onPickHero }: { onPickHero: (slug: string) => void })
     else url.searchParams.set('list', l);
     window.history.replaceState(window.history.state, '', url);
   };
-  // the +12h keeps the day right in time zones west of UTC (the patch went live in the evening, UTC)
-  const patchDate = data && 'stats' in data ? fmtDate(new Date((data.stats.min_unix_timestamp + 12 * 3600) * 1000).toISOString()) : null;
+  // the patch's own name (MM-DD-YYYY) gives its day; the start time is set a little after it went live, which can be
+  // the next day in some time zones. Noon UTC keeps the day the same everywhere.
+  const patchDay = data && 'stats' in data ? /^(\d\d)-(\d\d)-(\d{4})$/.exec(data.stats.patch) : null;
+  const patchDate = patchDay
+    ? fmtDate(new Date(Date.UTC(+patchDay[3], +patchDay[1] - 1, +patchDay[2], 12)).toISOString())
+    : data && 'stats' in data
+      ? fmtDate(new Date(data.stats.min_unix_timestamp * 1000).toISOString())
+      : null;
   const since = patchDate ? `since the ${patchDate} patch` : 'since the latest patch';
   const corruptedSince =
     itemData && 'stats' in itemData ? fmtDate(new Date((itemData.stats.corrupted_since_unix_timestamp + 12 * 3600) * 1000).toISOString()) : null;

@@ -48,7 +48,7 @@ Static React app that generates Deadlock hero builds in the browser from a local
 
 - `src/generator/`, `src/validation/` — build scoring and panel validation. UI work must not change them.
 - `src/components/` — UI. `src/export/png.ts` — canvas share image.
-- `public/data/` — snapshot written by `npm run fetch-data` (~3 min, ~16 MB), games since `PATCH_SINCE` in `scripts/fetch-data.mjs` (bump it on a new patch). Images and most data are not in git.
+- `public/data/` — snapshot written by `npm run fetch-data` (~3 min, ~16 MB), games since `PATCH_SINCE` in `scripts/fetch-data.mjs` (bump it and `PATCH_NAME` on a new patch; find patches in the Steam news feed, `ISteamNews/GetNewsForApp/v2/?appid=1422450`, because deadlock-api's `/v1/patches` lags). Long refetches: `--wait-limits` waits out the API's hourly 429s. Images and most data are not in git.
 - `scripts/` — data fetch, tuning, CLI, `browser-check.mjs`, `ui-lint.mjs`.
 - `screenshots/` and `plans/` are gitignored. Evidence that must be reviewed goes under `docs/`
   (`docs/ui/before/`, `docs/ui/after/`, `docs/ui/DESIGN.md`, `docs/build-board.png`).
