@@ -9,6 +9,7 @@ import { CREDIT_URL, GithubMark } from '../components/NavBar';
 import { CORRUPT_FRAME } from '../export/png';
 import { ItemCard } from '../components/ItemCard';
 import { fmtSouls } from '../text';
+import { SHOW_CORRUPTION } from '../features';
 
 function fmtDate(iso: string) {
   const d = new Date(iso);
@@ -21,11 +22,12 @@ type List = 'heroes' | 'items' | 'corrupted';
 const LISTS: { key: List; label: string }[] = [
   { key: 'heroes', label: 'Heroes' },
   { key: 'items', label: 'Items' },
-  { key: 'corrupted', label: 'Corrupted Items' },
+  // hidden with the rest of corruption (src/features.ts); ?list=corrupted then shows Heroes
+  ...(SHOW_CORRUPTION ? [{ key: 'corrupted' as const, label: 'Corrupted Items' }] : []),
 ];
 const listFromUrl = (): List => {
   const l = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('list');
-  return l === 'items' || l === 'corrupted' ? l : 'heroes';
+  return l === 'items' || (l === 'corrupted' && SHOW_CORRUPTION) ? l : 'heroes';
 };
 const BANDS = 'S+ is 2 points or more above, S 1–2 above, A 0–1 above, B 0–1 below, C 1–2 below, D more than 2 below.';
 

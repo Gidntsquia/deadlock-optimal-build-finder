@@ -2,53 +2,53 @@
   "hero_id": 2,
   "hero_class_name": "hero_gigawatt",
   "name": "Monclan Seven",
-  "description": "Sell later: Extra Regen (when you buy Debuff Reducer).\nCorrupt at the Broker, in order: Greater Expansion, Superior Duration.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Battle Vest (when you buy Spirit Lifesteal), Enchanter's Emblem (when you buy Toxic Bullets), Suppressor (when you buy Improved Spirit), Arcane Surge (when you buy Debuff Reducer), Healbane (when you buy Indomitable).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Extra Regen when you buy Debuff Reducer.",
-      "width": 960,
+      "description": "Sell Battle Vest when you buy Spirit Lifesteal. Sell Enchanter's Emblem when you buy Toxic Bullets. Sell Suppressor when you buy Improved Spirit. Sell Arcane Surge when you buy Debuff Reducer.",
+      "width": 840,
       "height": 175,
       "item_ids": [
         1009965641,
-        2829638276,
+        1235347618,
         4139877411,
-        1925087134,
-        1150006784,
-        1672893796,
         709540378,
-        3970837787
+        3970837787,
+        1925087134,
+        1150006784
       ]
     },
     {
       "name": "Mid Game",
-      "description": "",
-      "width": 1080,
+      "description": "Sell Healbane when you buy Indomitable.",
+      "width": 1440,
       "height": 175,
       "item_ids": [
-        968099481,
+        2356412290,
         2603935618,
+        1144549437,
+        968099481,
         2081037738,
-        754480263,
+        3403085434,
         2951612397,
         876563814,
+        3696726732,
+        3005970438,
         7409189,
-        1644605047,
-        3005970438
+        2717651715
       ]
     },
     {
       "name": "Late Game",
-      "description": "Corrupt at the Broker, in order: Greater Expansion, Superior Duration.",
-      "width": 720,
+      "description": "",
+      "width": 480,
       "height": 175,
       "item_ids": [
-        2717651715,
         1047818222,
-        1193964439,
         951866250,
         3357231760,
-        1797283378
+        2519598785
       ]
     }
   ],
@@ -112,6 +112,10 @@
     {
       "ability_id": 1074714947,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 1074714947,
+      "kind": "tier3"
     }
   ],
   "tags": [

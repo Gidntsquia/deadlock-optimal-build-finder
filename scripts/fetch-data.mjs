@@ -33,6 +33,7 @@
 //                               hero's analytics file records it (min_unix_timestamp) and the Details dialog shows it
 //   --heroes 1,31               (with --validation-only or --analytics-only) only these hero ids; with --validation-only their entries are merged into manifest.validation_sets
 //   --select-only               (with --validation-only) run the selection, print the table per hero, write nothing
+//   --wait-limits               on HTTP 429, wait the full retry-after (can be ~45 min) instead of failing; for resuming long runs
 //   --matchups 6:20,12,50;60:3,17,20   opt-in enemy-counter experiment fetch (plans/matchup-builds.md).
 //                                Repeatable per hero (';'-separated groups, enemies ','-separated); writes
 //                                public/data/analytics/matchups/<heroId>.json plus the -badge70/-allranks(/-allranks60d)
@@ -47,6 +48,12 @@ const OUT = path.resolve('public/data');
 // Held-out validation sets: for every active hero, VALIDATION_PLAYERS_PER_HERO top players chosen
 // automatically by selectValidationPlayers(). Never read by the generator.
 const VALIDATION_PLAYERS_PER_HERO = 5;
+// Pinned players: hero id -> account ids that are always in that hero's panel (no minimum-games or win-rate
+// rule) and weigh the most: each gets a selection score of PIN_SCORE_FACTOR x the highest other member's score.
+// The panel stays VALIDATION_PLAYERS_PER_HERO long (pinned first, then the best of the scored candidates).
+// 385814004 = Mikaels (rank 1 Europe Shiv), the player the Shiv build is checked against.
+const VALIDATION_PINS = { 19: [385814004] };
+const PIN_SCORE_FACTOR = 2;
 // Matches (matchmaking only, most recent first) fetched per selected (player, hero).
 const VALIDATION_MATCH_TARGET = 20;
 // Candidate pool per hero: the top N Phantom+ players by matches on the hero in the analytics window.
@@ -73,10 +80,14 @@ const HEROES_ARG = (() => {
     .filter((x) => Number.isFinite(x));
 })();
 // The latest patch: the builds, validation sets, tier lists and corrupted stats count only games from then on. Bump
-// on a new patch (titles: api.deadlock-api.com/v1/patches). 09-29-2026 went live ~19:30 UTC (first corrupted buys);
-// 20:00 keeps pre-patch games out.
-const PATCH_NAME = '09-29-2026';
-const PATCH_SINCE = Math.floor(Date.UTC(2026, 8, 29, 20) / 1000);
+// on a new patch. api.deadlock-api.com/v1/patches lags (on 2026-12-01 it still ended at 09-29); the Steam news feed
+// (api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1422450&feeds=steam_community_announcements) is current.
+// 11-26-2026 (hero base health -8% and hundreds of balance changes) was posted 17:21 UTC; 18:00 keeps pre-patch
+// games out. The minor 11-27, 11-29 and 11-30 updates are inside the window.
+const PATCH_NAME = '11-26-2026';
+const PATCH_SINCE = Math.floor(Date.UTC(2026, 10, 26, 18) / 1000);
+// 09-29-2026: corrupted items came out (corrupting was later removed; the stats stay for the hidden list)
+const CORRUPTED_LAUNCH = Math.floor(Date.UTC(2026, 8, 29, 20) / 1000);
 // Window used only by the opt-in matchup experiment (--matchups).
 const WINDOW_DAYS = 30;
 // High-rank population: average lobby badge >= 90 (Phantom and above). Chosen as the highest bracket
@@ -100,6 +111,8 @@ const SINCE_ARG = (() => {
 })();
 // Rate limit is 200 req / 60 s -> ~350 ms between requests keeps us well under.
 const SLEEP_MS = 350;
+// `--wait-limits`: on a 429, wait the full retry-after however long it is (resumable long runs).
+const WAIT_LIMITS = process.argv.includes('--wait-limits');
 
 // `--matchups <heroId>:<e1,e2,...>` (repeatable, ';'-separated; a hero repeated across groups has its
 // enemy sets unioned so it is only fetched once). Parses to Map<heroId, Set<enemyId>>, or null.
@@ -192,6 +205,13 @@ async function getJson(url, tries = 5) {
         // match metadata is limited to a few calls per hour per IP: honour its retry-after up to MAX_WAIT_MS there
         const maxWait = url.includes('/metadata') ? MAX_WAIT_MS : 60000;
         const asked = Number(res.headers.get('retry-after') || 0) * 1000 || 2000 * (i + 1);
+        // --wait-limits: sit out an hourly quota (retry-after can be ~45 min on analytics) instead of failing the run
+        if (res.status === 429 && WAIT_LIMITS) {
+          console.warn(`  429 on ${url} – waiting ${Math.round(asked / 1000)}s (--wait-limits), until ${new Date(Date.now() + asked).toISOString()}`);
+          await sleep(asked + 5000);
+          i--;
+          continue;
+        }
         if (res.status === 429 && asked > maxWait) throw new Error(`429 retry-after ${Math.round(asked / 1000)}s for ${url}`);
         const wait = Math.min(maxWait, asked);
         console.warn(`  ${res.status} on ${url} – waiting ${wait}ms`);
@@ -574,7 +594,7 @@ async function fetchAllSellStats(heroes, manifest) {
 // about minute 30). For each item: games where the hero ran the corrupted copy vs games with the normal
 // copy, both limited to games that lasted >= 30 min so the normal side also reached the Broker. All ranks:
 // at Phantom+ there are too few corrupted games yet. Since the corrupted launch only.
-const CORRUPTED_SINCE = PATCH_SINCE; // corrupted items came out in this patch
+const CORRUPTED_SINCE = CORRUPTED_LAUNCH; // corrupted items came out in the 09-29-2026 patch
 const CORRUPTED_MIN_DURATION_S = 1800;
 async function fetchCorruptedStats(heroes) {
   const targets = HEROES_ARG ? heroes.filter((h) => HEROES_ARG.includes(h.id)) : heroes;
@@ -756,12 +776,35 @@ async function selectValidationPlayers(hero, since, histories) {
     cands.push({ account_id: r.account_id, recent_matches, recent_wins, total_hero_matches, last_played, score, passes });
   }
   cands.sort((a, b) => b.score - a.score);
-  let picked = cands.filter((c) => c.passes).slice(0, VALIDATION_PLAYERS_PER_HERO);
-  if (picked.length < VALIDATION_PLAYERS_PER_HERO) {
-    const need = VALIDATION_PLAYERS_PER_HERO - picked.length;
-    const fill = cands.filter((c) => !c.passes).slice(0, need);
+  const pins = VALIDATION_PINS[hero.id] ?? [];
+  const free = cands.filter((c) => !pins.includes(c.account_id));
+  const slots = Math.max(0, VALIDATION_PLAYERS_PER_HERO - pins.length);
+  let picked = free.filter((c) => c.passes).slice(0, slots);
+  if (picked.length < slots) {
+    const need = slots - picked.length;
+    const fill = free.filter((c) => !c.passes).slice(0, need);
     console.warn(`  ${hero.name}: only ${picked.length} candidates pass the filters – filling ${fill.length} from the unfiltered top`);
     picked = [...picked, ...fill];
+  }
+  if (pins.length) {
+    const top = Math.max(0, ...picked.map((c) => c.score));
+    const pinned = [];
+    for (const id of pins) {
+      // the pinned player's own numbers: his normal-mode games on the hero since the window start
+      const games = playable(await historyOf(id, histories), hero.id, since);
+      const hs = await getJson(`${API}/v1/players/${id}/hero-stats`).catch(() => []);
+      const row = (hs || []).find((x) => x.hero_id === hero.id);
+      pinned.push({
+        account_id: id,
+        recent_matches: games.length,
+        recent_wins: games.filter((m) => m.match_result === m.player_team).length,
+        total_hero_matches: row?.matches_played ?? games.length,
+        last_played: row?.last_played ?? games[0]?.start_time ?? 0,
+        score: PIN_SCORE_FACTOR * top,
+        pinned: true,
+      });
+    }
+    picked = [...pinned, ...picked];
   }
   const names = new Map();
   if (picked.length) {
@@ -784,6 +827,7 @@ async function selectValidationPlayers(hero, since, histories) {
       total_hero_matches: c.total_hero_matches,
       last_played: c.last_played,
       score: Number(c.score.toFixed(2)),
+      ...(c.pinned ? { pinned: true } : {}),
     },
   }));
 }

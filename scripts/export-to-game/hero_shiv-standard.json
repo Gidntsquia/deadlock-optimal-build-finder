@@ -1,0 +1,117 @@
+{
+  "hero_id": 19,
+  "hero_class_name": "hero_shiv",
+  "name": "Monclan Shiv",
+  "description": "Sell later: Restorative Shot (when you buy Torment Pulse), Close Quarters (when you buy High-Velocity Rounds), Extra Charge (when you buy Spirit Resilience), Battle Vest (when you buy Berserker).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "Sell Restorative Shot when you buy Torment Pulse. Sell Close Quarters when you buy High-Velocity Rounds. Sell Extra Charge when you buy Spirit Resilience. Sell Battle Vest when you buy Berserker.",
+      "width": 600,
+      "height": 175,
+      "item_ids": [
+        3862866912,
+        1342610602,
+        3776945997,
+        1976391348,
+        1235347618
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "",
+      "width": 1200,
+      "height": 175,
+      "item_ids": [
+        2603935618,
+        3970837787,
+        3144988365,
+        2081037738,
+        876563814,
+        2481177645,
+        3731635960,
+        395944548,
+        3077079169,
+        690458959
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 360,
+      "height": 175,
+      "item_ids": [
+        3812615317,
+        2163598980,
+        1414319208
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 2460791803,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2460791803,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1458044103,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1458044103,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1537272748,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1458044103,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1835738020,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2460791803,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2460791803,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1835738020,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1458044103,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1835738020,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1537272748,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1537272748,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1537272748,
+      "kind": "tier3"
+    }
+  ],
+  "tags": [
+    2460791803,
+    1458044103,
+    2603935618
+  ]
+}

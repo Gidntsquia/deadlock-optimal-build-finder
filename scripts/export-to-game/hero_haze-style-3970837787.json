@@ -1,0 +1,121 @@
+{
+  "hero_id": 13,
+  "hero_class_name": "hero_haze",
+  "name": "Monclan Enchanter's Emblem Haze",
+  "description": "Sell later: Battle Vest (when you buy Quicksilver Reload), Active Reload (when you buy Spirit Resilience), Enchanter's Emblem (when you buy Debuff Reducer), Bullet Resist Shredder (when you buy Silencer).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "Sell Battle Vest when you buy Quicksilver Reload. Sell Active Reload when you buy Spirit Resilience. Sell Enchanter's Emblem when you buy Debuff Reducer.",
+      "width": 720,
+      "height": 175,
+      "item_ids": [
+        968099481,
+        668299740,
+        1235347618,
+        381961617,
+        3970837787,
+        4104549924
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "Sell Bullet Resist Shredder when you buy Silencer.",
+      "width": 720,
+      "height": 175,
+      "item_ids": [
+        499683006,
+        811521119,
+        2971868509,
+        1292979587,
+        2739107182,
+        710436191
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 1200,
+      "height": 175,
+      "item_ids": [
+        876563814,
+        3776945997,
+        2480592370,
+        84321454,
+        2226497419,
+        787198704,
+        2163598980,
+        1047818222,
+        1113837674,
+        3919289022
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 1080948381,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1080948381,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 2948410412,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2414191464,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1080948381,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2948410412,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 731943444,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2948410412,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2948410412,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1080948381,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 2414191464,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 2414191464,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2414191464,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 731943444,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 731943444,
+      "kind": "tier2"
+    }
+  ],
+  "tags": [
+    1080948381,
+    2948410412,
+    3970837787
+  ]
+}

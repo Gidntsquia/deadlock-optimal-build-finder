@@ -3,6 +3,7 @@
 // serializes plain data (item ids, ability ids, phases) — the Python tool owns everything about the
 // game's on-disk format (KV3 + protobuf CMsgHeroBuild).
 import type { Build, Hero, Phase } from '../types';
+import { SHOW_CORRUPTION } from '../features';
 
 const PHASE_LABEL: Record<Phase, string> = { early: 'Early Game', mid: 'Mid Game', late: 'Late Game' };
 
@@ -95,7 +96,7 @@ function relevantTags(build: Build): number[] {
 export function toGameBuildJson(build: Build, hero: Hero, opts?: { name?: string; description?: string; tags?: number[] }): GameBuildJson {
   const phases: Phase[] = ['early', 'mid', 'late'];
   const corruptOrder = build.items
-    .filter((b) => b.corrupt)
+    .filter((b) => SHOW_CORRUPTION && b.corrupt)
     .sort((a, b) => a.corrupt!.rank - b.corrupt!.rank)
     .map((b) => b.item.name);
   const categories: GameBuildCategory[] = phases

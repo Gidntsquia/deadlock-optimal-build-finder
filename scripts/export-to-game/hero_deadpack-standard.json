@@ -1,0 +1,123 @@
+{
+  "hero_id": 78,
+  "hero_class_name": "hero_deadpack",
+  "name": "Monclan Deadman Danny",
+  "description": "Generated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "",
+      "width": 600,
+      "height": 175,
+      "item_ids": [
+        3077079169,
+        968099481,
+        1672893796,
+        2064029594,
+        1998374645
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "",
+      "width": 1320,
+      "height": 175,
+      "item_ids": [
+        7409189,
+        3970837787,
+        3331811235,
+        754480263,
+        1644605047,
+        2603935618,
+        2152872419,
+        380806748,
+        3696726732,
+        2121044373,
+        3731635960
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 480,
+      "height": 175,
+      "item_ids": [
+        1193964439,
+        3261353684,
+        2519598785,
+        343572757
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 2603013853,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2603013853,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1904698842,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 374042410,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2603013853,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1904698842,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1026127931,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1904698842,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1026127931,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1904698842,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 2603013853,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1026127931,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1026127931,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 374042410,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 374042410,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 374042410,
+      "kind": "tier3"
+    }
+  ],
+  "tags": [
+    2603013853,
+    1904698842,
+    3077079169
+  ]
+}

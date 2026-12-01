@@ -2,51 +2,49 @@
   "hero_id": 85,
   "hero_class_name": "hero_chessmaster",
   "name": "Monclan Solomon",
-  "description": "Sell later: Extra Regen (when you buy Superior Duration).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Generated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Extra Regen when you buy Superior Duration.",
-      "width": 840,
+      "description": "",
+      "width": 600,
       "height": 175,
       "item_ids": [
-        3077079169,
-        2829638276,
-        2064029594,
         968099481,
-        3331811235,
-        3977876567,
+        1998374645,
+        754480263,
+        7409189,
         1672893796
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 1320,
+      "width": 1440,
       "height": 175,
       "item_ids": [
         4139877411,
-        754480263,
-        1998374645,
-        7409189,
-        857669956,
-        3970837787,
         380806748,
+        3970837787,
+        857669956,
+        876563814,
+        2603935618,
+        3261353684,
         334300056,
-        2081037738,
         1193964439,
-        3261353684
+        2121044373,
+        2081037738,
+        1102081447
       ]
     },
     {
       "name": "Late Game",
       "description": "",
-      "width": 360,
+      "width": 240,
       "height": 175,
       "item_ids": [
-        2121044373,
-        2717651715,
-        2519598785
+        2519598785,
+        343572757
       ]
     }
   ],
@@ -72,32 +70,28 @@
       "kind": "tier2"
     },
     {
+      "ability_id": 4180486641,
+      "kind": "tier1"
+    },
+    {
       "ability_id": 1389230689,
       "kind": "unlock"
     },
     {
+      "ability_id": 4011110259,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 4180486641,
+      "kind": "tier2"
+    },
+    {
       "ability_id": 1389230689,
       "kind": "tier1"
     },
     {
-      "ability_id": 4180486641,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 4180486641,
+      "ability_id": 1389230689,
       "kind": "tier2"
-    },
-    {
-      "ability_id": 2424652896,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 2424652896,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 2424652896,
-      "kind": "tier3"
     },
     {
       "ability_id": 4180486641,
@@ -105,10 +99,18 @@
     },
     {
       "ability_id": 1389230689,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 2424652896,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 2424652896,
       "kind": "tier2"
     },
     {
-      "ability_id": 1389230689,
+      "ability_id": 2424652896,
       "kind": "tier3"
     }
   ],

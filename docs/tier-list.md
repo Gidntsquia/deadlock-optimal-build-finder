@@ -25,7 +25,9 @@ The browser tour recomputes the tiers from the snapshot with this table and comp
 
 ## Item and corrupted item lists
 
-The same page has a Heroes / Items / Corrupted Items switch (`?list=items`, `?list=corrupted`).
+The same page has a Heroes / Items switch (`?list=items`). The Corrupted Items list (`?list=corrupted`) is hidden
+while `SHOW_CORRUPTION` in `src/features.ts` is false (the game removed corrupting); an old `?list=corrupted` link shows
+Heroes. Its data and rule below are still fetched and kept so the list can come back by flipping the flag.
 Data: `public/data/item-stats.json`, written with `hero-stats.json` (same flags). Rows are wins and matches per item over
 every hero from `/v1/analytics/item-stats`:
 

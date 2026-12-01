@@ -9,6 +9,7 @@ import { AbilityCard, type AbilityView } from './AbilityCard';
 import { abilityRows, renderBuildPng } from '../export/png';
 import { log } from '../log';
 import { toast } from 'sonner';
+import { SHOW_CORRUPTION } from '../features';
 
 const PHASES: { key: Phase; label: string }[] = [
   { key: 'early', label: 'Early Game' },
@@ -104,7 +105,10 @@ export function BuildView({
     }
   };
   // the item sheet shows the base item outside detailed view, like the tiles do
-  const cardItems = useMemo(() => (detailed ? build.items : build.items.map((b) => ({ ...b, corrupt: undefined }))), [detailed, build.items]);
+  const cardItems = useMemo(
+    () => (detailed && SHOW_CORRUPTION ? build.items : build.items.map((b) => ({ ...b, corrupt: undefined }))),
+    [detailed, build.items],
+  );
   const switchRef = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     const el = switchRef.current;
@@ -201,7 +205,12 @@ export function BuildView({
           </div>
         )}
         <div className="actions">
-          <button className="pill detail-btn" aria-pressed={detailed} onClick={toggleDetailed} title="Show which items to sell later and which to corrupt">
+          <button
+            className="pill detail-btn"
+            aria-pressed={detailed}
+            onClick={toggleDetailed}
+            title={SHOW_CORRUPTION ? 'Show which items to sell later and which to corrupt' : 'Show which items to sell later'}
+          >
             Detailed
           </button>
           <button className="pill share-btn" onClick={sharePng} disabled={busy}>
@@ -229,7 +238,7 @@ export function BuildView({
                       total={b.runningTotal}
                       cost={b.paidCost}
                       sell={detailed ? b.sellFor?.name : undefined}
-                      corrupt={detailed ? b.corrupt?.rank : undefined}
+                      corrupt={detailed && SHOW_CORRUPTION ? b.corrupt?.rank : undefined}
                       onClick={() => selectIndex(build.items.indexOf(b))}
                     />
                   ))}

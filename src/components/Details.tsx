@@ -2,6 +2,7 @@ import type { Build } from '../types';
 import { consensusThreshold, type PanelValidation } from '../validation/heldout';
 import { fmtSouls } from '../text';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from './ui/dialog';
+import { SHOW_CORRUPTION } from '../features';
 
 const pct = (n: number, d = 0) => `${(n * 100).toFixed(d)}%`;
 const PHASE = { early: 'Early', mid: 'Mid', late: 'Late' } as const;
@@ -27,6 +28,12 @@ export function Details({
   const need = consensusThreshold(reps);
   const pop = build.population;
   const support = build.abilityOrderSupport;
+  // each player's share of the match score: the same selection-score weights validateAgainstPanel uses
+  const scores = panel?.players.map((p) => p.set.selection?.score ?? 0) ?? [];
+  const weighted = scores.length > 0 && scores.every((s) => s > 0);
+  const totalScore = scores.reduce((a, s) => a + s, 0);
+  const weightOf = (i: number) => (weighted ? scores[i] / totalScore : reps ? 1 / reps : 0);
+  const pinned = panel?.players.filter((p) => p.set.selection?.pinned) ?? [];
   return (
     <Dialog>
       <DialogTrigger className="pill quiet details-btn">Details</DialogTrigger>
@@ -69,12 +76,16 @@ export function Details({
                     <th>Lifetime</th>
                     <th>Agree</th>
                     <th>Core</th>
+                    <th>Weight</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {panel.players.map((p) => (
-                    <tr key={p.set.account_id}>
-                      <td>{p.set.player}</td>
+                  {panel.players.map((p, i) => (
+                    <tr key={p.set.account_id} data-pinned={p.set.selection?.pinned ? 'true' : undefined}>
+                      <td>
+                        {p.set.player}
+                        {p.set.selection?.pinned ? ' (main check)' : ''}
+                      </td>
                       <td>
                         {p.core.matches} ({p.core.wins})
                       </td>
@@ -83,11 +94,22 @@ export function Details({
                       <td>
                         {p.validation.sharedCount}/{p.core.core.length}
                       </td>
+                      <td>{pct(weightOf(i))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {pinned.map((p) => {
+              const extra = build.items.filter((b) => !p.validation.badges[b.item.id]).map((b) => b.item.name);
+              return (
+                <p key={p.set.account_id} className="pinned-diff">
+                  {p.set.player} is the main check for this hero and weighs the most. {p.set.player} buys, this build lacks:{' '}
+                  {p.validation.missingCore.map((c) => `${c.item.name} (${pct(c.frequency)} of games)`).join(', ') || 'nothing'}. In this build, not core for{' '}
+                  {p.set.player}: {extra.join(', ') || 'nothing'}.
+                </p>
+              );
+            })}
             <p>
               A player's core set is every item they bought in 30% or more of their sampled games (wins count 1.5x). Match is the average over players
               {reps > 1 ? ', weighted by how representative each player is' : ''}. The build is not made from this data. It is only checked against it.
@@ -127,7 +149,7 @@ export function Details({
                       {b.item.name}
                       {b.upgradesFrom ? ` (from ${b.upgradesFrom.name})` : ''}
                       {b.sellFor ? ` (sell for ${b.sellFor.name}${b.sellRate !== undefined ? `; ${pct(b.sellRate)} of top players sell it` : ''})` : ''}
-                      {b.corrupt
+                      {SHOW_CORRUPTION && b.corrupt
                         ? ` (corrupt #${b.corrupt.rank}: ${pct(b.corrupt.corruptedWinRate, 1)} win rate corrupted vs ${pct(b.corrupt.normalWinRate, 1)} normal over ${b.corrupt.matches.toLocaleString()} games of 30+ min, all ranks)`
                         : ''}
                       {b.imbueOn

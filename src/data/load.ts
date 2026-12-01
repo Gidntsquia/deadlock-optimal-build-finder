@@ -14,6 +14,8 @@ export interface ValidationSelection {
   total_hero_matches: number;
   last_played: number;
   score: number;
+  /** always in this hero's panel and weighs the most (VALIDATION_PINS in scripts/fetch-data.mjs) */
+  pinned?: boolean;
 }
 export interface ValidationSetRef {
   account_id: number;

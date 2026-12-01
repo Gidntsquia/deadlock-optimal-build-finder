@@ -2,51 +2,47 @@
   "hero_id": 81,
   "hero_class_name": "hero_unicorn",
   "name": "Monclan Celeste",
-  "description": "Sell later: Suppressor (when you buy Spirit Lifesteal), Spirit Shielding (when you buy Mystic Vulnerability).\nCorrupt at the Broker, in order: Stamina Mastery, Torment Pulse, Greater Expansion, Radiant Regeneration.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Extra Regen (when you buy Spellslinger).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "",
-      "width": 720,
+      "description": "Sell Extra Regen when you buy Spellslinger.",
+      "width": 600,
       "height": 175,
       "item_ids": [
         2829638276,
         3077079169,
-        1439347412,
         1998374645,
         754480263,
-        2947183272
+        1672893796
       ]
     },
     {
       "name": "Mid Game",
-      "description": "Sell Suppressor when you buy Spirit Lifesteal. Sell Spirit Shielding when you buy Mystic Vulnerability.",
-      "width": 1320,
+      "description": "",
+      "width": 1080,
       "height": 175,
       "item_ids": [
-        1672893796,
-        1925087134,
-        2566692615,
         112198670,
-        2059712766,
-        2603935618,
-        4139877411,
+        805079544,
         395944548,
         2064029594,
-        334300056,
-        1193964439
+        2603935618,
+        876563814,
+        1414025773,
+        1193964439,
+        2121044373
       ]
     },
     {
       "name": "Late Game",
-      "description": "Corrupt at the Broker, in order: Stamina Mastery, Torment Pulse, Greater Expansion, Radiant Regeneration.",
-      "width": 600,
+      "description": "",
+      "width": 480,
       "height": 175,
       "item_ids": [
-        2121044373,
-        3261353684,
-        876563814,
         2081037738,
+        3028234315,
+        2221211450,
         3005970438
       ]
     }
@@ -57,7 +53,11 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 3443575800,
+      "ability_id": 1011349580,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1011349580,
       "kind": "tier1"
     },
     {
@@ -66,14 +66,10 @@
     },
     {
       "ability_id": 1011349580,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 3443575800,
       "kind": "tier2"
     },
     {
-      "ability_id": 1011349580,
+      "ability_id": 3443575800,
       "kind": "tier1"
     },
     {
@@ -81,7 +77,7 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 1011349580,
+      "ability_id": 3443575800,
       "kind": "tier2"
     },
     {
@@ -89,15 +85,7 @@
       "kind": "tier3"
     },
     {
-      "ability_id": 1950738949,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 1950738949,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 1950738949,
+      "ability_id": 1011349580,
       "kind": "tier3"
     },
     {
@@ -106,6 +94,14 @@
     },
     {
       "ability_id": 2590796390,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1950738949,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1950738949,
       "kind": "tier2"
     },
     {
@@ -115,7 +111,7 @@
   ],
   "tags": [
     3443575800,
-    1950738949,
-    2947183272
+    1011349580,
+    3077079169
   ]
 }

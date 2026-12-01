@@ -11,11 +11,13 @@ builds are based on the item and win rate stats for high-rank players from
 the recent games of the top players on that hero so you can see how close it gets.
 
 <p align="center">
-  <img alt="The tier list page: heroes ranked from S+ to D by win rate in Phantom and above games, with tabs for Items and Corrupted Items" src="docs/tier-list.png">
+  <img alt="The tier list page: heroes ranked from S+ to D by win rate in Phantom and above games, with a tab for Items" src="docs/tier-list.png">
 </p>
 
-There's also a tier list page that ranks heroes, items and corrupted items by
-high-rank win rate. The Street Brawl link in the top bar goes to the companion project,
+There's also a tier list page that ranks heroes and items by
+high-rank win rate. Corrupted items are hidden everywhere (builds, Details, share image,
+tier list, exported in-game builds) since the game removed corrupting; the code stays,
+behind `SHOW_CORRUPTION` in `src/features.ts`, in case it comes back. The Street Brawl link in the top bar goes to the companion project,
 [deadlock-street-brawl-helper](https://github.com/Gidntsquia/deadlock-street-brawl-helper).
 
 ## Quickstart 🚀
@@ -50,7 +52,7 @@ npm test                     # The checks plus a browser run of the whole UI
 - Items are ordered by the average time players buy them at.
 - The ability order is the sequence with the best win rate in high-rank games.
   Clicking an ability shows its stats and upgrades at any point in the build.
-- Detailed view marks the items to sell later and the items worth corrupting.
+- Detailed view marks the items to sell later.
 - The Details button lists the numbers behind the build: games, win rates, buy
   rates and the score for each item.
 - Each build is checked against a panel of up to 5 top players on that hero. The

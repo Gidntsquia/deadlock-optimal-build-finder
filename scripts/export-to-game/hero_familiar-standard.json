@@ -2,34 +2,34 @@
   "hero_id": 79,
   "hero_class_name": "hero_familiar",
   "name": "Monclan Rem",
-  "description": "Corrupt at the Broker, in order: Greater Expansion, Boundless Spirit, Divine Barrier, Rapid Recharge.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Generated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
       "description": "",
-      "width": 720,
+      "width": 960,
       "height": 175,
       "item_ids": [
         3077079169,
         2064029594,
         3776945997,
-        3399065363,
         1672893796,
-        3074274290
+        3399065363,
+        3074274290,
+        1710079648,
+        4139877411
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 1200,
+      "width": 960,
       "height": 175,
       "item_ids": [
-        2829638276,
+        968099481,
         857669956,
         1150006784,
-        968099481,
         2566692615,
-        1813726886,
         754480263,
         7409189,
         787198704,
@@ -38,16 +38,15 @@
     },
     {
       "name": "Late Game",
-      "description": "Corrupt at the Broker, in order: Greater Expansion, Boundless Spirit, Divine Barrier, Rapid Recharge.",
-      "width": 960,
+      "description": "",
+      "width": 840,
       "height": 175,
       "item_ids": [
-        2951612397,
         1662311306,
         3261353684,
         2617435668,
-        2717651715,
         1193964439,
+        2717651715,
         2519598785,
         915014646
       ]
@@ -55,14 +54,6 @@
   ],
   "ability_order": [
     {
-      "ability_id": 1568845221,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1568845221,
-      "kind": "tier1"
-    },
-    {
       "ability_id": 3692321247,
       "kind": "unlock"
     },
@@ -71,53 +62,65 @@
       "kind": "tier1"
     },
     {
+      "ability_id": 1568845221,
+      "kind": "unlock"
+    },
+    {
       "ability_id": 536278136,
       "kind": "unlock"
     },
     {
       "ability_id": 536278136,
       "kind": "tier1"
-    },
-    {
-      "ability_id": 2396527575,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1568845221,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 536278136,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 1568845221,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 536278136,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 2396527575,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 2396527575,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 2396527575,
-      "kind": "tier3"
     },
     {
       "ability_id": 3692321247,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 2396527575,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 536278136,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3692321247,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1568845221,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 536278136,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 2396527575,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1568845221,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2396527575,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1568845221,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 2396527575,
+      "kind": "tier3"
     }
   ],
   "tags": [
-    1568845221,
     3692321247,
-    3776945997
+    1568845221,
+    2566692615
   ]
 }

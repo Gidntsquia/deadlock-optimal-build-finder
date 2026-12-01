@@ -2,6 +2,7 @@
 // ability order as the on-screen BuildView, and like it, no numbers. Item images are same-origin snapshot files, so the canvas is not
 // tainted and toBlob works.
 import type { Build, Phase } from '../types';
+import { SHOW_CORRUPTION } from '../features';
 
 const C = {
   room: '#0e1a19',
@@ -105,7 +106,7 @@ export async function renderBuildPng(build: Build, o: PngOptions): Promise<Blob>
   );
   const abImgs = new Map(await Promise.all(abilities.map(async (a) => [a.id, await loadImg(o.img(a.image_webp))] as const)));
   const heroImg = await loadImg(o.heroImage);
-  const corruptFrame = o.detailed && build.items.some((b) => b.corrupt) ? await loadImg(o.img(CORRUPT_FRAME)) : null;
+  const corruptFrame = SHOW_CORRUPTION && o.detailed && build.items.some((b) => b.corrupt) ? await loadImg(o.img(CORRUPT_FRAME)) : null;
   try {
     await (document as unknown as { fonts?: { load: (f: string) => Promise<unknown> } }).fonts?.load(`800 16px ${FONT}`);
   } catch {
@@ -178,7 +179,7 @@ export async function renderBuildPng(build: Build, o: PngOptions): Promise<Blob>
       g.save();
       roundRect(g, x, ty, TILE, TILE_H, 4);
       g.clip();
-      g.fillStyle = o.detailed && b.corrupt ? '#6a1fa8' : art;
+      g.fillStyle = SHOW_CORRUPTION && o.detailed && b.corrupt ? '#6a1fa8' : art;
       g.fillRect(x, ty, TILE, TILE);
       g.fillStyle = plate;
       g.fillRect(x, ty + TILE, TILE, TILE_H - TILE);
@@ -207,7 +208,7 @@ export async function renderBuildPng(build: Build, o: PngOptions): Promise<Blob>
       const rn = ROMAN[b.item.item_tier] ?? String(b.item.item_tier);
       g.fillText(rn, x + TILE - 3 - g.measureText(rn).width, ty + 11);
       g.textAlign = 'center';
-      if (o.detailed && b.corrupt) {
+      if (SHOW_CORRUPTION && o.detailed && b.corrupt) {
         if (corruptFrame) g.drawImage(corruptFrame, x, ty, TILE, TILE);
         // swap order in a corner flag mirroring the tier flag
         g.fillStyle = '#6a1fa8';

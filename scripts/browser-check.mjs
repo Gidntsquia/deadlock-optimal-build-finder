@@ -255,25 +255,31 @@ try {
         badges === tiles,
       text.slice(0, 120),
     );
+    check('details: no line mentions corrupting items (corruption hidden)', !/corrupt/i.test(text), /corrupt/i.exec(text)?.input.slice(0, 80) ?? '');
     await snap({ path: shot('details-desktop.png') });
   }
   await closeDetails();
   await page.waitForFunction(() => document.activeElement?.classList.contains('details-btn'), null, { timeout: 2000 }).catch(() => {});
   check('details: Escape closes and returns focus to the control', await page.evaluate(() => document.activeElement?.classList.contains('details-btn')));
 
-  // ---- Detailed view: sell / corrupt marks are hidden until the toggle is on ----
+  // ---- Detailed view: sell marks are hidden until the toggle is on; corruption never shows (SHOW_CORRUPTION off) ----
   {
     const marks = () => page.$$eval('.tiles .tile', (els) => els.filter((e) => e.querySelector('.sell-tag, .corrupt-tag, .corrupt-frame')).length);
+    const corruptMarks = () =>
+      page.$$eval('.tiles .tile', (els) => els.filter((e) => e.matches('.corrupted') || e.querySelector('.corrupt-tag, .corrupt-frame')).length);
     const before = await marks();
     await page.click('.detail-btn');
-    await page.waitForSelector('.tiles .tile .corrupt-tag');
-    const framed = await page.$$eval('.tiles .tile.corrupted', (els) =>
-      els.every((e) => e.querySelector('.corrupt-frame')?.complete && e.querySelector('.corrupt-frame').naturalWidth > 0),
-    );
+    await page.waitForSelector('.detail-btn[aria-pressed="true"]');
+    await frames();
+    const title = (await page.getAttribute('.detail-btn', 'title')) ?? '';
     check(
-      'detailed: off by default with no marks; on shows the corrupted frame (loaded) on each corrupt tile',
-      before === 0 && (await page.getAttribute('.detail-btn', 'aria-pressed')) === 'true' && framed && (await marks()) > 0,
-      `before ${before}, after ${await marks()}, frames loaded ${framed}`,
+      'detailed: off by default with no marks; on shows sell marks and no corrupted frame or swap number (corruption hidden)',
+      before === 0 &&
+        (await page.getAttribute('.detail-btn', 'aria-pressed')) === 'true' &&
+        (await marks()) > 0 &&
+        (await corruptMarks()) === 0 &&
+        !/corrupt/i.test(title),
+      `before ${before}, after ${await marks()}, corruption marks ${await corruptMarks()}, title "${title}"`,
     );
   }
 
@@ -330,35 +336,43 @@ try {
     await page.waitForFunction(() => document.activeElement?.classList.contains('tile'), null, { timeout: 2000 }).catch(() => {});
     const back = await page.evaluate(() => (document.activeElement?.classList.contains('tile') ? document.activeElement.textContent : null));
     check('item sheet: Escape returns focus to the tile last shown', back !== null && back !== firstTile, `${back} vs ${firstTile}`);
-    // corrupted copies: corrupt 1..n badges on Infernus tiles; the first one's sheet says to swap it first
+    // corruption hidden: in detailed view no Infernus tile has a swap number and no item sheet (stepped through
+    // with the arrows) has the corrupted frame, a "Corrupt it" section or the word corrupt
     const corrupts = await page.$$eval('.tiles .tile .corrupt-tag', (els) => els.map((e) => e.textContent ?? ''));
-    const ranks = corrupts.map((t) => Number(t.replace('corrupt', ''))).sort((a, b) => a - b);
-    let firstNote = '';
-    let firstName = '';
-    if (ranks.length) {
-      await page.locator('.tiles .tile', { has: page.locator('.corrupt-tag', { hasText: /^corrupt 1$/ }) }).click();
-      await page.waitForSelector('.sheet');
-      firstName = (await page.textContent('.sheet h2')) ?? '';
-      firstNote = await page.$$eval(
-        '[data-slot="dialog-content"] .tt-section',
-        (els) => els.find((e) => e.querySelector('h3')?.textContent === 'Corrupt it')?.textContent ?? '',
-      );
-      await page.keyboard.press('Escape');
-      await page.waitForSelector('.sheet', { state: 'detached' });
+    const tileCount = await page.$$eval('.tiles .tile', (els) => els.length);
+    const firstName = (await page.$eval('.tiles .tile .plate', (e) => e.textContent)) ?? '';
+    await page.click('.tiles .tile');
+    await page.waitForSelector('.sheet');
+    const sheetHits = [];
+    for (let i = 0; i < tileCount; i++) {
+      const s = await page.evaluate(() => ({
+        name: document.querySelector('.sheet h2')?.textContent ?? '',
+        hit:
+          !!document.querySelector('.sheet-head .tile.corrupted, .sheet .corrupt-frame') ||
+          /corrupt/i.test(document.querySelector('.sheet')?.textContent ?? ''),
+      }));
+      if (s.hit) sheetHits.push(s.name);
+      if (i < tileCount - 1) {
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction((p) => document.querySelector('.sheet h2')?.textContent !== p, s.name, { timeout: 5000 });
+      }
     }
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.sheet', { state: 'detached' });
     check(
-      'corrupt: Infernus tiles numbered 1..n, corrupt 1 sheet says swap first',
-      ranks.length > 0 && ranks.every((r, i) => r === i + 1) && firstNote.includes('first'),
-      `${corrupts.join(', ')}; ${firstNote}`,
+      'corruption hidden: no Infernus tile has a swap number and none of its item sheets mention corrupting',
+      corrupts.length === 0 && sheetHits.length === 0,
+      `${tileCount} sheets; tags: ${corrupts.join(', ') || 'none'}; sheets mentioning it: ${sheetHits.join(', ') || 'none'}`,
     );
     await page.click('.detail-btn');
-    await page.waitForSelector('.tiles .tile .corrupt-tag', { state: 'detached' });
+    await page.waitForSelector('.detail-btn[aria-pressed="false"]');
+    await frames();
     check(
       'detailed: toggling off hides the marks again and is remembered',
       (await page.$$('.tiles .sell-tag, .tiles .corrupt-frame')).length === 0 && (await page.evaluate(() => localStorage.getItem('detailed'))) === '0',
     );
     // outside detailed view the item sheet shows the base item: no corrupted frame, no "Corrupt it" note
-    await page.locator('.tiles .tile', { hasText: firstName }).first().click();
+    await page.locator('.tiles .tile').first().click();
     await page.waitForSelector('.sheet');
     const base = await page.evaluate(() => ({
       name: document.querySelector('.sheet h2')?.textContent,
@@ -368,7 +382,7 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForSelector('.sheet', { state: 'detached' });
     check(
-      'detailed off: a corrupt item opens as the base item (no frame, no corrupt note)',
+      'detailed off: an item opens as the base item (no frame, no corrupt note)',
       base.name === firstName && !base.framed && !base.note,
       JSON.stringify(base),
     );
@@ -758,6 +772,12 @@ try {
     };
   });
   {
+    // the share image is drawn in detailed view, where the corrupted frame and swap numbers used to go
+    const frameReqs = [];
+    const onReq = (r) => /corrupted\/frame/.test(r.url()) && frameReqs.push(r.url());
+    page.on('request', onReq);
+    await page.click('.detail-btn');
+    await page.waitForSelector('.detail-btn[aria-pressed="true"]');
     const dl = page.waitForEvent('download', { timeout: 10000 });
     await page.click('.share-btn');
     const download = await dl;
@@ -773,6 +793,14 @@ try {
     const txt = await page.evaluate(() => window.__png);
     const hit = bannedHit(txt.join('\n')) ?? txt.find((t) => /\d{3,}/.test(t));
     check('share: image has text, none of it technical', txt.length > 5 && !hit, `"${hit}" in ${txt.length} strings`);
+    page.off('request', onReq);
+    check(
+      'share (detailed view): no corrupt text and no corrupted frame drawn in the image (corruption hidden)',
+      !txt.some((t) => /corrupt/i.test(t)) && frameReqs.length === 0,
+      `${frameReqs.length} frame requests`,
+    );
+    await page.click('.detail-btn');
+    await page.waitForSelector('.detail-btn[aria-pressed="false"]');
     await page.waitForSelector('text=Image saved', { timeout: 5000 });
     let dialogs = 0;
     page.on('dialog', (d) => (dialogs++, d.dismiss()));
@@ -1035,14 +1063,16 @@ try {
     await snap({ path: shot('tier-list-desktop.png'), fullPage: true });
     await axe('desktop, tier list');
 
-    // item and corrupted item lists: same page, picked with the Heroes / Items / Corrupted Items switch
+    // corruption hidden: the switch has no Corrupted Items list
+    {
+      const labels = await page.$$eval('.tier-switch button', (bs) => bs.map((b) => b.textContent));
+      check('tier list: no Corrupted Items switch (corruption hidden)', labels.join('|') === 'Heroes|Items', labels.join('|'));
+    }
+    // item list: same page, picked with the Heroes / Items switch
     const [items, istats] = await page.evaluate(() =>
       Promise.all([fetch('/data/items.json').then((r) => r.json()), fetch('/data/item-stats.json').then((r) => r.json())]),
     );
-    for (const [label, key, rows] of [
-      ['Items', 'items', istats.items],
-      ['Corrupted Items', 'corrupted', istats.corrupted],
-    ]) {
+    for (const [label, key, rows] of [['Items', 'items', istats.items]]) {
       await page.click(`.tier-switch button:text-is("${label}")`);
       await page.waitForSelector('.tier-item', T);
       await frames();
@@ -1215,9 +1245,16 @@ try {
     );
     check('Tier List -> Build Finder plays no entrance animation', r === 0, String(r));
   }
-  await page.goto(URL0 + 'tier-list/');
+  // an old ?list=corrupted link falls back to the hero list now that corruption is hidden
+  await page.goto(URL0 + 'tier-list/?list=corrupted');
   await page.waitForSelector('.tier-hero', T);
-  check('loading the tier list URL directly opens the tier list', (await page.$$('.tier-hero')).length === HERO_COUNT);
+  check(
+    'loading the tier list URL directly opens the tier list; ?list=corrupted shows Heroes, no corrupted items',
+    (await page.$$('.tier-hero')).length === HERO_COUNT &&
+      !(await page.$('.tier-item')) &&
+      (await page.$eval('.tier-switch button[aria-pressed="true"]', (b) => b.textContent)) === 'Heroes' &&
+      !/corrupt/i.test(await page.$eval('main.tiers', (m) => m.innerText)),
+  );
   {
     const fs = await import('node:fs');
     check('build output has tier-list/index.html and 404.html for GitHub Pages', fs.existsSync('dist/tier-list/index.html') && fs.existsSync('dist/404.html'));
@@ -1234,7 +1271,7 @@ try {
           return n.scrollWidth <= n.clientWidth;
         })) &&
         (await tapTargets()).filter((c) => /nav/.test(c)).length === 0 &&
-        (await page.$$eval('.tier-switch button', (bs) => bs.length === 3 && bs.every((b) => b.getBoundingClientRect().height >= 40))),
+        (await page.$$eval('.tier-switch button', (bs) => bs.length === 2 && bs.every((b) => b.getBoundingClientRect().height >= 40))),
       JSON.stringify(f),
     );
     await snap({ path: shot('tier-list-phone.png') });

@@ -1,0 +1,120 @@
+{
+  "hero_id": 64,
+  "hero_class_name": "hero_drifter",
+  "name": "Monclan Weapon Drifter",
+  "description": "Sell later: Melee Lifesteal (when you buy Burst Fire), Stalker (when you buy Lucky Shot), Swift Striker (when you buy Silencer).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "Sell Melee Lifesteal when you buy Burst Fire. Sell Stalker when you buy Lucky Shot.",
+      "width": 1200,
+      "height": 175,
+      "item_ids": [
+        1437614329,
+        1342610602,
+        98582110,
+        465043967,
+        4139877411,
+        3633614685,
+        3977876567,
+        3399065363,
+        3074274290,
+        668299740
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "Sell Swift Striker when you buy Silencer.",
+      "width": 960,
+      "height": 175,
+      "item_ids": [
+        2447176615,
+        4104549924,
+        3585132399,
+        3190916303,
+        2095565695,
+        499683006,
+        2481177645,
+        3696726732
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 360,
+      "height": 175,
+      "item_ids": [
+        2739107182,
+        1396247347,
+        1113837674
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 3120550633,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 3120550633,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1264175662,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1264175662,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1033019133,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1264175662,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1168182161,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 3120550633,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3120550633,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1033019133,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1264175662,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1033019133,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1168182161,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1168182161,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1168182161,
+      "kind": "tier3"
+    }
+  ],
+  "tags": [
+    3120550633,
+    1264175662,
+    4104549924
+  ]
+}

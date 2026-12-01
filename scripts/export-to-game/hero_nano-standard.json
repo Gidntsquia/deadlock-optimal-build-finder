@@ -2,49 +2,51 @@
   "hero_id": 16,
   "hero_class_name": "hero_nano",
   "name": "Monclan Calico",
-  "description": "Sell later: Melee Lifesteal (when you buy Extra Spirit), Arctic Blast (when you buy Superior Cooldown).\nCorrupt at the Broker, in order: Torment Pulse, Spirit Snatch, Boundless Spirit.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Stalker (when you buy Mystic Vulnerability).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Melee Lifesteal when you buy Extra Spirit.",
+      "description": "Sell Stalker when you buy Mystic Vulnerability.",
       "width": 720,
       "height": 175,
       "item_ids": [
         1437614329,
         98582110,
         465043967,
-        3399065363,
+        1342610602,
         3074274290,
-        1976391348
+        3399065363
       ]
     },
     {
       "name": "Mid Game",
-      "description": "Sell Arctic Blast when you buy Superior Cooldown.",
-      "width": 960,
+      "description": "",
+      "width": 840,
       "height": 175,
       "item_ids": [
+        1976391348,
         3190916303,
+        26002154,
         2447176615,
-        395867183,
-        1144549437,
         2481177645,
-        3731635960,
-        395944548,
-        3812615317
+        1252627263,
+        3731635960
       ]
     },
     {
       "name": "Late Game",
-      "description": "Corrupt at the Broker, in order: Torment Pulse, Spirit Snatch, Boundless Spirit.",
-      "width": 600,
+      "description": "",
+      "width": 960,
       "height": 175,
       "item_ids": [
-        2081037738,
-        968099481,
+        2095565695,
+        3812615317,
         7409189,
-        2519598785,
-        3261353684
+        380806748,
+        2081037738,
+        800008313,
+        3261353684,
+        2519598785
       ]
     }
   ],
@@ -54,65 +56,65 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 4131517918,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1009029159,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1009029159,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 1009029159,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 2054144742,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 2054144742,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 2054144742,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 2054144742,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 4131517918,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 4131517918,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 4131517918,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 1009029159,
-      "kind": "tier3"
-    },
-    {
       "ability_id": 1426567660,
       "kind": "tier1"
     },
     {
+      "ability_id": 4131517918,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1009029159,
+      "kind": "unlock"
+    },
+    {
       "ability_id": 1426567660,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 2054144742,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 2054144742,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1426567660,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 2054144742,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1009029159,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1009029159,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2054144742,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 4131517918,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 4131517918,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 4131517918,
+      "kind": "tier3"
     }
   ],
   "tags": [
     1426567660,
     4131517918,
-    98582110
+    1437614329
   ]
 }

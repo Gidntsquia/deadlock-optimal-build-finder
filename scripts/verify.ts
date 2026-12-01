@@ -2,7 +2,10 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { generateBuilds } from '../src/generator';
+import { MIN_TOP_SEQ_MATCHES } from '../src/generator/stats';
 import { computeCoreSet, consensusAgreement, panelAgreementAcrossBuilds, validateAgainstPanel } from '../src/validation/heldout';
+import { toGameBuildJson } from '../src/export/game-json';
+import { SHOW_CORRUPTION } from '../src/features';
 
 const read = (p: string) => JSON.parse(readFileSync(`public/data/${p}`, 'utf8'));
 let fails = 0;
@@ -152,17 +155,36 @@ for (const hero of heroes) {
 }
 
 // a build with a passive charge item takes its ability order from the games where that item was bought:
-// Infernus's charge buyers max Flame Dash (its charges come at T3) early, so the build must too
+// Infernus's charge buyers max Flame Dash (its charges come at T3) early, so the build must too. The generator only
+// follows charge buyers' sequences once their best one has MIN_TOP_SEQ_MATCHES games (right after a patch it may not
+// yet); below that the build must keep the population's order, and the check says how thin the data is.
 {
   const inf = heroes.find((h: any) => h.id === 1);
-  const builds = generateBuilds({ hero: inf, abilities, items, analytics: read('analytics/1.json') });
-  const charge = (b: any) => b.items.some((i: any) => !i.item.is_active_item && parseFloat(i.item.properties.BonusAbilityCharges?.value ?? '0') > 0);
+  const infA = read('analytics/1.json');
+  const builds = generateBuilds({ hero: inf, abilities, items, analytics: infA });
+  const chargeItems = (b: any) => b.items.filter((i: any) => !i.item.is_active_item && parseFloat(i.item.properties.BonusAbilityCharges?.value ?? '0') > 0);
+  const charge = (b: any) => chargeItems(b).length > 0;
   const dashMax = (b: any) => b.abilityOrder.findIndex((s: any) => s.ability.name === 'Flame Dash' && s.kind === 'tier3') + 1;
-  const bad = builds.filter((b) => charge(b) && (!b.population.abilitySequenceItem || dashMax(b) === 0 || dashMax(b) > 10));
+  // the charge sequences of the population the build's ability order comes from, best sequence's games
+  const seqGames = (b: any) => {
+    const rows = b.population.abilitySequenceKind === 'top' ? infA.top?.item_ability_order_stats : infA.item_ability_order_stats;
+    return Math.max(0, ...chargeItems(b).flatMap((i: any) => (rows?.[String(i.item.id)] ?? []).map((r: any) => r.matches)));
+  };
+  const enough = (b: any) => seqGames(b) >= MIN_TOP_SEQ_MATCHES;
+  const bad = builds.filter(
+    (b) => charge(b) && (enough(b) ? !b.population.abilitySequenceItem || dashMax(b) === 0 || dashMax(b) > 10 : !!b.population.abilitySequenceItem),
+  );
   check(
-    'Infernus charge builds max Flame Dash by the 10th ability point',
+    'Infernus charge builds max Flame Dash by the 10th ability point (or keep the population order while charge data is under the threshold)',
     builds.some(charge) && bad.length === 0,
-    builds.map((b) => `${b.name}: from ${b.population.abilitySequenceItem?.name ?? 'all games'}, Flame Dash maxed at point ${dashMax(b) || '-'}`).join('; '),
+    builds
+      .map(
+        (b) =>
+          `${b.name}: from ${b.population.abilitySequenceItem?.name ?? 'all games'}, Flame Dash maxed at point ${dashMax(b) || '-'}${
+            charge(b) && !enough(b) ? ` (charge buyers' best sequence ${seqGames(b)} games < ${MIN_TOP_SEQ_MATCHES}: not followed yet)` : ''
+          }`,
+      )
+      .join('; '),
   );
 }
 
@@ -170,6 +192,27 @@ for (const hero of heroes) {
 const a = execSync('npx tsx scripts/generate-cli.ts 1 --json').toString(),
   b = execSync('npx tsx scripts/generate-cli.ts 1 --json').toString();
 check('rerun yields identical Infernus builds', a === b);
+
+// corruption is hidden (src/features.ts): the generator still marks items to corrupt, but no exported in-game
+// build text names it. Counted over every hero and style so the check runs on builds that do carry the marks.
+{
+  let marked = 0,
+    total = 0;
+  const leaks: string[] = [];
+  for (const hero of heroes) {
+    for (const b of generateBuilds({ hero, abilities, items, analytics: read(`analytics/${hero.id}.json`) })) {
+      total++;
+      if (b.items.some((x) => x.corrupt)) marked++;
+      const text = JSON.stringify(toGameBuildJson(b, hero));
+      if (!SHOW_CORRUPTION && /corrupt/i.test(text)) leaks.push(`${hero.name} ${b.name}`);
+    }
+  }
+  check(
+    SHOW_CORRUPTION ? 'corruption shown (SHOW_CORRUPTION on): export text may name it' : 'corruption hidden: no exported build text mentions corrupting items',
+    SHOW_CORRUPTION || leaks.length === 0,
+    `${total} builds, ${marked} with generator corrupt marks; leaking: ${leaks.join(', ') || 'none'}`,
+  );
+}
 
 // validation report for every hero with a held-out panel
 const heroAgreement: { hero: string; agreement: number; consensus: number }[] = [];
@@ -226,6 +269,67 @@ if (heroAgreement.length) {
       .map((h) => `${h.hero} ${(h.consensus * 100).toFixed(0)}%`)
       .join(', ')}). Ceiling from the panel itself: npx tsx scripts/ceiling.ts`,
   );
+}
+
+// pinned players (VALIDATION_PINS in fetch-data, e.g. Mikaels on Shiv): the biggest weight in the panel, and the
+// build's ability order and items set beside theirs. Report only: nothing here changes the build.
+for (const set of vsets.filter((v) => v.selection?.pinned)) {
+  const hero = heroes.find((h: any) => h.id === set.hero_id);
+  const others = vsets.filter((v) => v.hero_id === set.hero_id && v.account_id !== set.account_id);
+  const top = Math.max(0, ...others.map((v) => v.selection?.score ?? 0));
+  check(
+    `${hero.name}: pinned ${set.player} (${set.account_id}) is in the panel with the largest weight`,
+    (set.selection?.score ?? 0) > top,
+    `score ${set.selection?.score} vs next ${top}`,
+  );
+  const data = read(set.file);
+  const sig = abilities.filter((a: any) => hero.abilities.includes(a.class_name));
+  const sigIds = new Set(sig.map((a: any) => a.id));
+  const nameOf = (id: number) => sig.find((a: any) => a.id === id)?.name ?? String(id);
+  // each game's ability points in time order (a point = one row for a signature ability: unlock, then tiers 1-3)
+  const seqs: number[][] = data.matches
+    .map((m: any) =>
+      [...m.items]
+        .filter((x: any) => sigIds.has(x.item_id))
+        .sort((x: any, y: any) => x.game_time_s - y.game_time_s)
+        .map((x: any) => x.item_id),
+    )
+    .map((q: number[]) => {
+      const n = new Map<number, number>();
+      return q.filter((id) => (n.set(id, (n.get(id) ?? 0) + 1).get(id) ?? 0) <= 4).slice(0, 16);
+    })
+    .filter((q: number[]) => q.length > 0);
+  // most-used order: step by step, the most common next point among his games that follow the order so far
+  const most: number[] = [];
+  let pool = seqs;
+  for (let k = 0; k < 16; k++) {
+    const counts = new Map<number, number>();
+    for (const q of pool) if (q[k] !== undefined) counts.set(q[k], (counts.get(q[k]) ?? 0) + 1);
+    if (!counts.size) break;
+    const next = [...counts].sort((x, y) => y[1] - x[1] || x[0] - y[0])[0][0];
+    most.push(next);
+    pool = pool.filter((q) => q[k] === next);
+  }
+  const short = (ids: number[]) => ids.map(nameOf).join(' > ');
+  console.log(
+    `${hero.name} ability order, ${set.player}'s most-used in ${seqs.length} games since ${new Date(manifest.min_unix_timestamp * 1000).toISOString().slice(0, 10)} (${pool.length} follow it all the way): ${short(most)}`,
+  );
+  const panel = [...others, set].map((v) => ({ set: v, core: computeCoreSet(read(v.file), items) }));
+  for (const b of generateBuilds({ hero, abilities, items, analytics: read(`analytics/${hero.id}.json`) })) {
+    const mine = b.abilityOrder.map((x) => x.ability.id);
+    const same = mine.filter((id, i) => most[i] === id).length;
+    console.log(`${hero.name} ${b.name} ability order: ${short(mine)}`);
+    console.log(`${hero.name} ${b.name}: ${same} of ${Math.max(mine.length, most.length)} ability points match ${set.player}'s most-used order`);
+    const pv = validateAgainstPanel(b, panel).players.find((p) => p.set.account_id === set.account_id)!;
+    console.log(
+      `${hero.name} ${b.name} items: ${set.player} buys, build lacks: ${pv.validation.missingCore.map((c) => `${c.item.name} ${(c.frequency * 100).toFixed(0)}%`).join(', ') || 'nothing'}; in build, not core for ${set.player}: ${
+        b.items
+          .filter((x) => !pv.validation.badges[x.item.id])
+          .map((x) => x.item.name)
+          .join(', ') || 'nothing'
+      }; agreement with ${set.player} ${(pv.validation.agreement * 100).toFixed(0)}%`,
+    );
+  }
 }
 
 console.log(`\nsnapshot fetched ${manifest.fetched_at}; ${fails} failure(s)`);

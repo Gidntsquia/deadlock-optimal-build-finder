@@ -2,50 +2,49 @@
   "hero_id": 1,
   "hero_class_name": "hero_inferno",
   "name": "Monclan Infernus",
-  "description": "Sell later: Extra Regen (when you buy Dispel Magic), Healbane (when you buy Ricochet).\nCorrupt at the Broker, in order: Rapid Recharge, Ricochet, Superior Duration, Toxic Bullets, Dispel Magic.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Healbane (when you buy Ricochet).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Extra Regen when you buy Dispel Magic. Sell Healbane when you buy Ricochet.",
-      "width": 960,
+      "description": "Sell Healbane when you buy Ricochet.",
+      "width": 600,
       "height": 175,
       "item_ids": [
         968099481,
-        2829638276,
         668299740,
         7409189,
         1548066885,
-        1672893796,
-        4104549924,
         2603935618
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 1320,
+      "width": 1440,
       "height": 175,
       "item_ids": [
+        4104549924,
         3776945997,
-        112198670,
         2356412290,
         2951612397,
         876563814,
         2081037738,
         787198704,
+        2447176615,
         3696726732,
-        1144549437,
         3731635960,
+        1144549437,
         2717651715
       ]
     },
     {
       "name": "Late Game",
-      "description": "Corrupt at the Broker, in order: Rapid Recharge, Ricochet, Superior Duration, Toxic Bullets, Dispel Magic.",
-      "width": 480,
+      "description": "",
+      "width": 600,
       "height": 175,
       "item_ids": [
         3005970438,
+        4075861416,
         2226497419,
         2480592370,
         2519598785
@@ -74,7 +73,7 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 3516947824,
+      "ability_id": 1593133799,
       "kind": "tier2"
     },
     {
@@ -82,36 +81,40 @@
       "kind": "unlock"
     },
     {
+      "ability_id": 1593133799,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 491391007,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3516947824,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 491391007,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 491391007,
+      "kind": "tier3"
+    },
+    {
       "ability_id": 3516947824,
       "kind": "tier3"
     },
     {
-      "ability_id": 491391007,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 491391007,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 1593133799,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 1593133799,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 491391007,
-      "kind": "tier3"
-    },
-    {
       "ability_id": 1142270357,
       "kind": "tier1"
     },
     {
       "ability_id": 1142270357,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 1142270357,
+      "kind": "tier3"
     }
   ],
   "tags": [

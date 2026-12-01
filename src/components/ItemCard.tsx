@@ -3,6 +3,7 @@ import type { BuildItem } from '../types';
 import { cleanText, fmtSouls, labelFor } from '../text';
 import { ItemTile } from './ItemTile';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
+import { SHOW_CORRUPTION } from '../features';
 
 const SLOT_LABEL = { weapon: 'Weapon', vitality: 'Vitality', spirit: 'Spirit' } as const;
 const HIDE = new Set(['AbilityUnitTargetLimit']);
@@ -101,7 +102,7 @@ export function ItemCard({
           </div>
         )}
 
-        {bi.corrupt && (
+        {SHOW_CORRUPTION && bi.corrupt && (
           <div className="tt-section">
             <h3>Corrupt it</h3>
             <p>

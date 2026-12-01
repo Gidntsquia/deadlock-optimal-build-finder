@@ -2,51 +2,50 @@
   "hero_id": 58,
   "hero_class_name": "hero_viper",
   "name": "Monclan Vyper",
-  "description": "Sell later: Close Quarters (when you buy Spirit Resilience), Spirit Shielding (when you buy Debuff Reducer), Bullet Resist Shredder (when you buy Ricochet), Burst Fire (when you buy Silencer).\nCorrupt at the Broker, in order: Ricochet, Stamina Mastery, Mercurial Magnum.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Close Quarters (when you buy Debuff Reducer), Battle Vest (when you buy Spirit Resilience), Spirit Shielding (when you buy Silencer).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Close Quarters when you buy Spirit Resilience.",
-      "width": 480,
+      "description": "Sell Close Quarters when you buy Debuff Reducer. Sell Battle Vest when you buy Spirit Resilience.",
+      "width": 720,
       "height": 175,
       "item_ids": [
         1342610602,
         968099481,
         1672893796,
+        1235347618,
+        7409189,
         668299740
       ]
     },
     {
       "name": "Mid Game",
-      "description": "Sell Spirit Shielding when you buy Debuff Reducer. Sell Bullet Resist Shredder when you buy Ricochet. Sell Burst Fire when you buy Silencer.",
-      "width": 1440,
+      "description": "Sell Spirit Shielding when you buy Silencer.",
+      "width": 1200,
       "height": 175,
       "item_ids": [
-        7409189,
         811521119,
-        4104549924,
-        112198670,
-        84321454,
         2971868509,
+        84321454,
+        112198670,
+        4104549924,
         3647584222,
-        2739107182,
         4139877411,
+        2739107182,
         499683006,
-        334300056,
-        3919289022
+        334300056
       ]
     },
     {
       "name": "Late Game",
-      "description": "Corrupt at the Broker, in order: Ricochet, Stamina Mastery, Mercurial Magnum.",
-      "width": 840,
+      "description": "",
+      "width": 720,
       "height": 175,
       "item_ids": [
-        876563814,
-        2163598980,
+        3919289022,
+        710436191,
         1047818222,
-        2480592370,
-        2226497419,
+        2163598980,
         3357231760,
         1113837674
       ]
@@ -54,48 +53,48 @@
   ],
   "ability_order": [
     {
-      "ability_id": 1469918191,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1469918191,
-      "kind": "tier1"
-    },
-    {
-      "ability_id": 3428732129,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 3428732129,
-      "kind": "tier1"
-    },
-    {
       "ability_id": 645773760,
       "kind": "unlock"
     },
     {
+      "ability_id": 3428732129,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 3428732129,
+      "kind": "tier1"
+    },
+    {
       "ability_id": 1469918191,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 3428732129,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 1469918191,
+      "kind": "tier1"
     },
     {
       "ability_id": 1594727071,
       "kind": "unlock"
     },
     {
+      "ability_id": 1594727071,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1469918191,
+      "kind": "tier2"
+    },
+    {
       "ability_id": 1469918191,
       "kind": "tier3"
     },
     {
       "ability_id": 3428732129,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 3428732129,
       "kind": "tier3"
-    },
-    {
-      "ability_id": 1594727071,
-      "kind": "tier1"
     },
     {
       "ability_id": 1594727071,
@@ -115,7 +114,7 @@
     }
   ],
   "tags": [
-    1469918191,
+    645773760,
     3428732129,
     2739107182
   ]

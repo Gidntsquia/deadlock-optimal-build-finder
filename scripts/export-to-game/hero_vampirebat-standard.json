@@ -2,51 +2,48 @@
   "hero_id": 63,
   "hero_class_name": "hero_vampirebat",
   "name": "Monclan Mina",
-  "description": "Sell later: Extra Health (when you buy Spirit Shredder), Boundless Spirit (when you buy Compress Cooldown).\nCorrupt at the Broker, in order: Stamina Mastery, Greater Expansion, Spirit Rend, Dispel Magic, Superior Cooldown.\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Extra Health (when you buy Compress Cooldown).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Extra Health when you buy Spirit Shredder.",
+      "description": "Sell Extra Health when you buy Compress Cooldown.",
       "width": 840,
       "height": 175,
       "item_ids": [
         968099481,
         1998374645,
         84321454,
-        1219329868,
-        3633614685,
+        7409189,
         754480263,
+        3633614685,
         4139877411
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 960,
+      "width": 720,
       "height": 175,
       "item_ids": [
-        7409189,
         1672893796,
-        3731635960,
         334300056,
-        668299740,
-        1644605047,
+        3731635960,
         2121044373,
-        4104549924
+        1144549437,
+        3696726732
       ]
     },
     {
       "name": "Late Game",
-      "description": "Sell Boundless Spirit when you buy Compress Cooldown. Corrupt at the Broker, in order: Stamina Mastery, Greater Expansion, Spirit Rend, Dispel Magic, Superior Cooldown.",
-      "width": 840,
+      "description": "",
+      "width": 720,
       "height": 175,
       "item_ids": [
         2519598785,
-        3696726732,
-        1144549437,
+        4075861416,
+        343572757,
         380806748,
         3261353684,
-        4075861416,
         1193964439
       ]
     }
@@ -116,6 +113,6 @@
   "tags": [
     1233782561,
     193508101,
-    2519598785
+    343572757
   ]
 }
