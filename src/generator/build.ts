@@ -1,8 +1,10 @@
 // Deterministic build generator. Inputs: item catalog, hero + ability assets, and the AGGREGATE
 // analytics snapshot for the hero (item-stats, ability-order-stats, item-permutation-stats).
-// It never reads any per-player data.
-import type { Ability, AnalyticsPopulation, Build, BuildItem, BuildPopulation, Hero, HeroAnalytics, Item, ItemAbilityOrderStats, ItemStat, MatchupStats, Phase, SlotType } from '../types';
-import { ARCHETYPES, MIN_TOP_ITEM_MATCHES, MIN_TOP_SEQ_MATCHES, MIN_VS_MATCHES, PARAMS, UNIT_VALUE, type Archetype } from './stats';
+// The one per-player input is a pinned player's games (analytics.pin, see ./pin.ts): the main build of his
+// hero takes his items and ability order first.
+import type { Ability, AbilityOrderStat, AbilityStep, AnalyticsPopulation, Build, BuildItem, BuildPopulation, Hero, HeroAnalytics, Item, ItemAbilityOrderStats, ItemStat, MatchupStats, PairStat, Phase, SlotType } from '../types';
+import { ARCHETYPES, MIN_TOP_ITEM_MATCHES, MIN_TOP_SEQ_MATCHES, MIN_VS_MATCHES, PARAMS, TOP_GAME_WEIGHT, UNIT_VALUE, type Archetype } from './stats';
+import { pinProfile } from './pin';
 import { kitProfile } from './kit';
 import { pickAbilityOrder } from './abilities';
 
@@ -31,14 +33,43 @@ export function statValue(item: Item, mult: Record<string, number>): number {
 }
 
 /** charge-item ability sequences and the population (high-rank or all ranks) they come from */
-interface ChargeOrders { kind: 'top' | 'all'; rows: ItemAbilityOrderStats }
+interface ChargeOrders { kind: 'top' | 'all' | 'weighted'; rows: ItemAbilityOrderStats }
 interface Scored { item: Item; stat: ItemStat; pop: number; winLift: number; eff: number; kit: number; matchupLift: number; matchupEnemies: number[]; base: number }
+
+// Weighted mix: all-ranks rows since the patch with each high-rank game counted TOP_GAME_WEIGHT times. The all-ranks
+// rows already hold every high-rank game once, so the high-rank rows are added TOP_GAME_WEIGHT - 1 more times.
+const EXTRA = TOP_GAME_WEIGHT - 1;
+function blendItems(all: ItemStat[], top: ItemStat[]): ItemStat[] {
+  const t = new Map(top.map((s) => [s.item_id, s]));
+  return all.map((a) => {
+    const h = t.get(a.item_id);
+    if (!h || !h.matches) return a;
+    const m = a.matches + EXTRA * h.matches;
+    const avg = (k: 'avg_buy_time_s' | 'avg_sell_time_s' | 'avg_buy_time_relative' | 'avg_sell_time_relative') => ((a[k] ?? 0) * a.matches + EXTRA * (h[k] ?? 0) * h.matches) / m;
+    return {
+      ...a, wins: a.wins + EXTRA * h.wins, losses: a.losses + EXTRA * h.losses, matches: m, players: a.players + EXTRA * h.players,
+      avg_buy_time_s: avg('avg_buy_time_s'), avg_sell_time_s: avg('avg_sell_time_s'), avg_buy_time_relative: avg('avg_buy_time_relative'), avg_sell_time_relative: avg('avg_sell_time_relative'),
+    };
+  });
+}
+// Rows are keyed lists (an ability sequence, an item pair). A high-rank row missing from the all-ranks list was cut
+// from it by the fetch's row limit, so its games count TOP_GAME_WEIGHT times on their own.
+function blendRows<T extends { wins: number; losses: number; matches: number }>(all: T[], top: T[], key: (r: T) => string, players: boolean): T[] {
+  const add = (r: T, h: T, f: number): T => ({ ...r, wins: r.wins + f * h.wins, losses: r.losses + f * h.losses, matches: r.matches + f * h.matches, ...(players ? { players: (r as unknown as { players: number }).players + f * (h as unknown as { players: number }).players } : {}) });
+  const t = new Map(top.map((r) => [key(r), r]));
+  const out = all.map((a) => { const h = t.get(key(a)); t.delete(key(a)); return h ? add(a, h, EXTRA) : a; });
+  for (const h of t.values()) out.push(add(h, h, EXTRA));
+  return out.sort((x, y) => y.matches - x.matches || key(x).localeCompare(key(y)));
+}
+const blendSeqs = (all: AbilityOrderStat[], top: AbilityOrderStat[]) => blendRows(all, top, (r) => r.abilities.join(','), true);
+const blendPairs = (all: PairStat[], top: PairStat[]) => blendRows(all, top, (r) => r.item_ids.join(','), false);
 
 /**
  * Picks the aggregate population to generate from. The high-rank population is preferred because
  * the app's goal is a build that top players would recognise; it is only used when the sample is
- * big enough for win rates and buy times to be stable. Ability sequences are chosen separately
- * because they are much sparser than item stats.
+ * big enough for win rates and buy times to be stable. Under the threshold the hero uses the weighted
+ * mix (all ranks, each high-rank game counted TOP_GAME_WEIGHT times). Ability sequences are chosen
+ * separately because they are much sparser than item stats.
  */
 export function choosePopulation(analytics: HeroAnalytics): { items: AnalyticsPopulation; abilities: AnalyticsPopulation; chargeOrders: ChargeOrders[]; info: BuildPopulation } {
   const all: AnalyticsPopulation = analytics;
@@ -47,19 +78,33 @@ export function choosePopulation(analytics: HeroAnalytics): { items: AnalyticsPo
   const topSeqMatches = top ? Math.max(0, ...top.ability_order_stats.map((s) => s.matches)) : 0;
   const useTop = !!top && topItemMatches >= MIN_TOP_ITEM_MATCHES;
   const useTopSeq = !!top && topSeqMatches >= MIN_TOP_SEQ_MATCHES;
+  const mixItems = !!top && !useTop, mixSeq = !!top && !useTopSeq;
+  const itemsPop: AnalyticsPopulation = useTop ? top! : mixItems
+    ? { item_stats: blendItems(all.item_stats, top!.item_stats), ability_order_stats: all.ability_order_stats, permutation_stats: blendPairs(all.permutation_stats, top!.permutation_stats) }
+    : all;
+  const seqPop: AnalyticsPopulation = useTopSeq ? top! : mixSeq
+    ? { item_stats: itemsPop.item_stats, ability_order_stats: blendSeqs(all.ability_order_stats, top!.ability_order_stats), permutation_stats: itemsPop.permutation_stats }
+    : all;
+  // charge-item sequences from the same population the ability order comes from
+  const allCharge = analytics.item_ability_order_stats, topCharge = top?.item_ability_order_stats;
+  let chargeOrders: ChargeOrders[] = [];
+  if (useTopSeq) chargeOrders = topCharge ? [{ kind: 'top', rows: topCharge }] : [];
+  else if (mixSeq && (allCharge || topCharge)) {
+    const rows: ItemAbilityOrderStats = {};
+    for (const id of new Set([...Object.keys(allCharge ?? {}), ...Object.keys(topCharge ?? {})])) rows[id] = blendSeqs(allCharge?.[id] ?? [], topCharge?.[id] ?? []);
+    chargeOrders = [{ kind: 'weighted', rows }];
+  } else if (allCharge) chargeOrders = [{ kind: 'all', rows: allCharge }];
+  const allItemMatches = Math.max(0, ...all.item_stats.map((s) => s.matches));
   return {
-    items: useTop ? top! : all,
-    abilities: useTopSeq ? top! : all,
-    // charge-item sequences from the same population the ability order comes from (all ranks when high-rank
-    // sequences are too thin, e.g. right after a patch)
-    chargeOrders:
-      useTopSeq && top!.item_ability_order_stats ? [{ kind: 'top', rows: top!.item_ability_order_stats }]
-      : !useTopSeq && analytics.item_ability_order_stats ? [{ kind: 'all', rows: analytics.item_ability_order_stats }]
-      : [],
+    items: itemsPop,
+    abilities: seqPop,
+    chargeOrders,
     info: {
-      kind: useTop ? 'top' : 'all', minBadge: useTop ? top!.min_average_badge : null,
-      matches: useTop ? topItemMatches : Math.max(0, ...all.item_stats.map((s) => s.matches)),
-      abilitySequenceKind: useTopSeq ? 'top' : 'all',
+      kind: useTop ? 'top' : mixItems ? 'weighted' : 'all', minBadge: useTop || mixItems ? top!.min_average_badge : null,
+      // real games behind the build (a weighted mix reports the all-ranks games, not the weighted count)
+      matches: useTop ? topItemMatches : allItemMatches,
+      abilitySequenceKind: useTopSeq ? 'top' : mixSeq ? 'weighted' : 'all',
+      ...(mixItems || mixSeq ? { topWeight: TOP_GAME_WEIGHT } : {}),
     },
   };
 }
@@ -110,7 +155,7 @@ export function stylePopulations(input: GeneratorInput): Population[] {
       abilities: { item_stats: abilities.item_stats, ability_order_stats: abilities.ability_order_stats, permutation_stats: base.items.permutation_stats },
       // the style's own charge-item sequences first, then the whole high-rank population's
       chargeOrders: [...(s.item_ability_order_stats ? [{ kind: 'top' as const, rows: s.item_ability_order_stats }] : []), ...base.chargeOrders],
-      info: { kind: 'top', minBadge: base.info.minBadge, matches: s.matches, abilitySequenceKind: seqMatches >= MIN_TOP_SEQ_MATCHES || base.info.abilitySequenceKind === 'top' ? 'top' : 'all', style: { key: s.key, share: s.share, seed, anchors, exclude, defining, name: finalName, tagline } },
+      info: { kind: 'top', minBadge: base.info.minBadge, matches: s.matches, abilitySequenceKind: seqMatches >= MIN_TOP_SEQ_MATCHES ? 'top' : base.info.abilitySequenceKind, style: { key: s.key, share: s.share, seed, anchors, exclude, defining, name: finalName, tagline } },
     };
   });
 }
@@ -290,6 +335,31 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
     return comp ? [comp, it.class_name] : null;
   };
 
+  // Pinned player first (main build only): every item he buys in two thirds of his games since the patch goes in,
+  // at his average buy time, whatever the caps say. The greedy loop below then fills what is left from the stats.
+  const pinOk = !pop.info.style || pop.info.style.key === 'main';
+  const sigIds = new Set(abilities.filter((a) => hero.abilities.includes(a.class_name)).map((a) => a.id));
+  const pin = pinOk ? pinProfile(input.analytics.pin, catalog, sigIds) : null;
+  const pinTime = new Map<number, number>();
+  const timeOf = (s: Scored) => pinTime.get(s.item.id) ?? s.stat.avg_buy_time_s;
+  if (pin?.applied) for (const p of pin.items) {
+    let s = scored.find((x) => x.item.id === p.item.id);
+    if (!s) {
+      // he buys it, the population rarely does: no score, his games are the reason
+      const stat = analytics.item_stats.find((x) => x.item_id === p.item.id) ?? { item_id: p.item.id, wins: 0, losses: 0, matches: 0, players: 0, avg_buy_time_s: p.avgBuyTimeS, avg_sell_time_s: 0, avg_buy_time_relative: 0, avg_sell_time_relative: 0 };
+      s = { item: p.item, stat, pop: stat.matches / maxMatches, winLift: 0, eff: 0, kit: 0, matchupLift: 0, matchupEnemies: [], base: 0 };
+      scored.push(s);
+    }
+    const chain = chainPair(p.item);
+    chosen.push({ s, score: s.base, reasons: [`${pin.player} buys it in ${p.games} of his ${pin.games} games since the patch`] });
+    pinTime.set(p.item.id, p.avgBuyTimeS);
+    if (chain) { consumed.set(chain[0], chain[1]); if (sold.delete(chain[0])) { slotCount[p.item.item_slot_type]++; finals++; } }
+    else if (p.sold) sold.add(p.item.class_name);
+    else { slotCount[p.item.item_slot_type]++; finals++; }
+    tierCount[p.item.item_tier] = (tierCount[p.item.item_tier] ?? 0) + 1;
+    if (p.item.is_active_item) actives++;
+  }
+
   const tierShortfall = () => Object.entries(TIER_MIN).filter(([t, min]) => (tierCount[+t] ?? 0) < min).map(([t]) => +t);
 
   while (finals < MAX_ITEMS && chosen.length < MAX_ITEMS + MAX_UPGRADE_STEPS + MAX_SOLD) {
@@ -339,7 +409,7 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
   for (const s of [...scored].sort((a, b) => b.base - a.base || a.item.id - b.item.id)) {
     if (sold.size >= MAX_SOLD) break;
     const it = s.item;
-    if (has(it.id) || !sellRate.has(it.id) || s.pop < sellMinUsage || s.stat.avg_buy_time_s >= sellMaxBuyTimeS || chainPair(it)) continue;
+    if (has(it.id) || !sellRate.has(it.id) || s.pop < sellMinUsage || timeOf(s) >= sellMaxBuyTimeS || chainPair(it)) continue;
     if (it.is_active_item && actives >= MAX_ACTIVES) continue;
     chosen.push({ s, score: s.base, reasons: [`bought early in ${(s.pop * 100).toFixed(0)}% of ${hero.name} games (relative)`] });
     sold.add(it.class_name);
@@ -356,7 +426,7 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
 
   // 4) buy order = the hero's average purchase time from the aggregate stats, tie-break cost then id.
   // A component is always listed before the item that upgrades from it.
-  chosen.sort((a, b) => a.s.stat.avg_buy_time_s - b.s.stat.avg_buy_time_s || a.s.item.cost - b.s.item.cost || a.s.item.id - b.s.item.id);
+  chosen.sort((a, b) => timeOf(a.s) - timeOf(b.s) || a.s.item.cost - b.s.item.cost || a.s.item.id - b.s.item.id);
   for (let i = 0; i < chosen.length; i++) {
     const compClass = [...consumed].find(([, up]) => up === chosen[i].s.item.class_name)?.[0];
     const j = compClass ? chosen.findIndex((c, k) => k > i && c.s.item.class_name === compClass) : -1;
@@ -369,10 +439,10 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
     const upgradesFrom = compClass ? byClass.get(compClass) : undefined;
     const paidCost = c.s.item.cost - (upgradesFrom?.cost ?? 0);
     running += paidCost;
-    const t = c.s.stat.avg_buy_time_s;
+    const t = timeOf(c.s);
     const phase: Phase = t < PHASE_TIME_S.early ? 'early' : t < PHASE_TIME_S.mid ? 'mid' : 'late';
     const reasons = upgradesFrom ? [`upgrades ${upgradesFrom.name} already in the build; pays only the ${paidCost} soul difference`, ...c.reasons] : c.reasons;
-    return { item: c.s.item, phase, order: i + 1, runningTotal: running, paidCost, upgradesFrom, score: c.score, reasons, usageRate: c.s.pop, winRate: c.s.stat.wins / c.s.stat.matches, avgBuyTimeS: t };
+    return { item: c.s.item, phase, order: i + 1, runningTotal: running, paidCost, upgradesFrom, score: c.score, reasons, usageRate: c.s.pop, winRate: c.s.stat.matches ? c.s.stat.wins / c.s.stat.matches : 0, avgBuyTimeS: t };
   });
   // Sell points: walk the buy order holding items; when a purchase would go past the game's slot count,
   // sell the earliest-bought sell-later item still held to make room for it. One never needed is kept.
@@ -383,7 +453,9 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
     if (b.upgradesFrom && buildItems.some((x) => dropped.has(x) && x.item.id === b.upgradesFrom!.id)) { dropped.add(b); continue; }
     if (b.upgradesFrom) { const k = held.findIndex((h) => h.item.id === b.upgradesFrom!.id); if (k >= 0) held.splice(k, 1); }
     if (!b.upgradesFrom && held.length >= MAX_ITEMS) {
-      const k = held.findIndex((h) => sold.has(h.item.class_name));
+      let k = held.findIndex((h) => sold.has(h.item.class_name));
+      // a pinned player's item is never dropped: with nothing marked to sell, the earliest item that is not his goes
+      if (k < 0 && pinTime.has(b.item.id)) k = Math.max(0, held.findIndex((h) => !pinTime.has(h.item.id)));
       if (k < 0) { dropped.add(b); continue; }
       const [out] = held.splice(k, 1); out.sellFor = b.item; out.sellRate = sellRate.get(out.item.id); out.reasons = [`some top players sell it later to make room; sell it when you buy ${b.item.name}`, ...out.reasons];
     }
@@ -420,7 +492,27 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
     .filter((b) => !b.item.is_active_item && num(b.item.properties.BonusAbilityCharges?.value) > 0)
     .flatMap((b) => pop.chargeOrders.map((m) => ({ item: b.item, kind: m.kind, rows: m.rows[String(b.item.id)] })))
     .find((c) => seqMax(c.rows) >= MIN_TOP_SEQ_MATCHES);
-  const ab = pickAbilityOrder(hero, abilities, charged ? charged.rows! : pop.abilities.ability_order_stats);
+  let ab = pickAbilityOrder(hero, abilities, charged ? charged.rows! : pop.abilities.ability_order_stats);
+  // Pinned player's ability order: his most-used order point for point; any point his games never reach
+  // (short games) follows in the order the stats give.
+  const pinOrder = !!pin?.applied && pin.order.length > 0;
+  if (pinOrder) {
+    const seq = [...pin!.order];
+    const mine = new Map<number, number>();
+    for (const id of seq) mine.set(id, (mine.get(id) ?? 0) + 1);
+    const n = new Map<number, number>();
+    for (const st of ab.steps) { const k = (n.get(st.ability.id) ?? 0) + 1; n.set(st.ability.id, k); if (k > (mine.get(st.ability.id) ?? 0)) seq.push(st.ability.id); }
+    const byId = new Map(abilities.map((a) => [a.id, a]));
+    const seen = new Map<number, number>();
+    const steps: AbilityStep[] = [];
+    seq.forEach((id, index) => {
+      const a = byId.get(id); const k = seen.get(id) ?? 0;
+      if (!a || k > 3) return;
+      seen.set(id, k + 1);
+      steps.push({ ability: a, kind: k === 0 ? 'unlock' : k === 1 ? 'tier1' : k === 2 ? 'tier2' : 'tier3', index });
+    });
+    ab = { steps, support: { matches: pin!.games, winRate: pin!.wins / pin!.games } };
+  }
   // Imbue items go on one ability. Published builds say which (fetchImbueTargets): the ability most of them pick for
   // this item, else the one they pick most for any imbue item, else the first non-ultimate ability the order maxes.
   const imbueRows = input.analytics.imbue_targets?.items ?? [];
@@ -436,7 +528,8 @@ export function generateBuild(input: GeneratorInput, arch: Archetype, population
     const ability = ab.steps.find((s) => s.ability.id === id)?.ability;
     if (ability) b.imbueOn = { ability, builds: top?.builds ?? 0 };
   }
-  const info: BuildPopulation = charged ? { ...pop.info, abilitySequenceKind: charged.kind, abilitySequenceItem: charged.item } : pop.info;
+  let info: BuildPopulation = charged && !pinOrder ? { ...pop.info, abilitySequenceKind: charged.kind, abilitySequenceItem: charged.item } : pop.info;
+  if (pin) info = { ...info, pin: { player: pin.player, games: pin.games, applied: pin.applied, items: pin.items.length, orderGames: pin.orderGames } };
   const style = pop.info.style;
   return {
     key: style ? style.key : arch.key, name: style ? style.name : arch.name, tagline: style ? style.tagline : arch.tagline, heroId: hero.id,

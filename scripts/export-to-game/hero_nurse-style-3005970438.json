@@ -1,0 +1,122 @@
+{
+  "hero_id": 87,
+  "hero_class_name": "hero_nurse",
+  "name": "Monclan Spirit Nurse Harrow",
+  "description": "Sell later: Mystic Expansion (when you buy Debuff Reducer), Extra Health (when you buy Spirit Burn).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "Sell Mystic Expansion when you buy Debuff Reducer.",
+      "width": 600,
+      "height": 175,
+      "item_ids": [
+        4139877411,
+        1150006784,
+        754480263,
+        3074274290,
+        84321454
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "Sell Extra Health when you buy Spirit Burn.",
+      "width": 1080,
+      "height": 175,
+      "item_ids": [
+        3633614685,
+        1548066885,
+        2356412290,
+        2951612397,
+        968099481,
+        395944548,
+        3696726732,
+        7409189,
+        2081037738
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 600,
+      "height": 175,
+      "item_ids": [
+        2717651715,
+        876563814,
+        1047818222,
+        3005970438,
+        343572757
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 267712790,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 267712790,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 267712790,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 267712790,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "tier3"
+    }
+  ],
+  "tags": [
+    267712790,
+    683490631,
+    3005970438
+  ]
+}

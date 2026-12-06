@@ -5,7 +5,7 @@ import type { Build, Item } from '../types';
 import { j, type ValidationSetRef } from '../data/load';
 
 export type HeldoutSet = ValidationSetRef;
-export interface HeldoutPurchases { account_id: number; player: string; hero_id: number; hero: string; total_hero_matches?: number; matchmaking_hero_matches?: number; matches: { match_id: number; won: boolean; duration_s: number; items: { item_id: number; game_time_s: number; sold_time_s: number }[] }[] }
+export interface HeldoutPurchases { account_id: number; player: string; hero_id: number; hero: string; total_hero_matches?: number; matchmaking_hero_matches?: number; matches: { match_id: number; start_time?: number; won: boolean; duration_s: number; items: { item_id: number; game_time_s: number; sold_time_s: number }[] }[] }
 
 /** Loads one held-out snapshot. Only this module reads public/data/validation/. */
 const heldoutCache = new Map<string, Promise<HeldoutPurchases>>();

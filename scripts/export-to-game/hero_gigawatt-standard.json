@@ -2,16 +2,18 @@
   "hero_id": 2,
   "hero_class_name": "hero_gigawatt",
   "name": "Monclan Seven",
-  "description": "Sell later: Battle Vest (when you buy Spirit Lifesteal), Enchanter's Emblem (when you buy Toxic Bullets), Suppressor (when you buy Improved Spirit), Arcane Surge (when you buy Debuff Reducer), Healbane (when you buy Indomitable).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Extra Regen (when you buy Spirit Lifesteal), Battle Vest (when you buy Toxic Bullets), Enchanter's Emblem (when you buy Debuff Reducer), Suppressor (when you buy Boundless Spirit).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Battle Vest when you buy Spirit Lifesteal. Sell Enchanter's Emblem when you buy Toxic Bullets. Sell Suppressor when you buy Improved Spirit. Sell Arcane Surge when you buy Debuff Reducer.",
-      "width": 840,
+      "description": "Sell Extra Regen when you buy Spirit Lifesteal. Sell Battle Vest when you buy Toxic Bullets. Sell Enchanter's Emblem when you buy Debuff Reducer. Sell Suppressor when you buy Boundless Spirit.",
+      "width": 1080,
       "height": 175,
       "item_ids": [
         1009965641,
+        2829638276,
         1235347618,
+        1548066885,
         4139877411,
         709540378,
         3970837787,
@@ -21,21 +23,19 @@
     },
     {
       "name": "Mid Game",
-      "description": "Sell Healbane when you buy Indomitable.",
-      "width": 1440,
+      "description": "",
+      "width": 1200,
       "height": 175,
       "item_ids": [
         2356412290,
         2603935618,
         1144549437,
-        968099481,
         2081037738,
-        3403085434,
+        968099481,
         2951612397,
         876563814,
         3696726732,
         3005970438,
-        7409189,
         2717651715
       ]
     },
@@ -46,7 +46,7 @@
       "height": 175,
       "item_ids": [
         1047818222,
-        951866250,
+        865846625,
         3357231760,
         2519598785
       ]
@@ -112,10 +112,6 @@
     {
       "ability_id": 1074714947,
       "kind": "tier2"
-    },
-    {
-      "ability_id": 1074714947,
-      "kind": "tier3"
     }
   ],
   "tags": [

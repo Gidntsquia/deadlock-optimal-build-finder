@@ -2,32 +2,34 @@
   "hero_id": 52,
   "hero_class_name": "hero_mirage",
   "name": "Monclan Mirage",
-  "description": "Sell later: Mystic Regeneration (when you buy Inhibitor), Monster Rounds (when you buy Silencer).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Mystic Regeneration (when you buy Ricochet), Monster Rounds (when you buy Inhibitor), Suppressor (when you buy Silencer).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Mystic Regeneration when you buy Inhibitor. Sell Monster Rounds when you buy Silencer.",
-      "width": 600,
+      "description": "Sell Mystic Regeneration when you buy Ricochet. Sell Monster Rounds when you buy Inhibitor. Sell Suppressor when you buy Silencer.",
+      "width": 720,
       "height": 175,
       "item_ids": [
         1439347412,
         1009965641,
         1925087134,
+        968099481,
         2603935618,
-        968099481
+        380806748
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 840,
+      "width": 960,
       "height": 175,
       "item_ids": [
-        380806748,
+        395867183,
         1548066885,
         2081037738,
-        3731635960,
         2356412290,
+        3731635960,
+        7409189,
         3696726732,
         1144549437
       ]
@@ -106,10 +108,6 @@
     },
     {
       "ability_id": 3733594387,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 2604653402,
       "kind": "tier3"
     }
   ],

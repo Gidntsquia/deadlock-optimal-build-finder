@@ -63,6 +63,9 @@ export const WEIGHTS = PARAMS.weights;
 // top_min_average_badge, currently 90 = Phantom+) when it has enough data, else fall back to all ranks.
 export const MIN_TOP_ITEM_MATCHES = 500;    // the hero's most-bought item needs >=500 high-rank matches
 export const MIN_TOP_SEQ_MATCHES = 200;     // the best high-rank ability sequence needs >=200 matches
+// Under either threshold the hero uses all ranks since the patch with every high-rank game counted this many times
+// (items and ability sequences decided separately), so high-rank play still leads while the sample stays big enough.
+export const TOP_GAME_WEIGHT = 4;
 // Matchup (enemy-counter) term, see plans/matchup-builds.md. Higher than Brawl's MIN_VS_MATCHES=50:
 // this generator's matchup population is far bigger, so a stricter cutoff still leaves usable rows
 // while cutting more noise.

@@ -28,6 +28,9 @@ export interface ValidationSetRef {
 }
 export interface Manifest {
   fetched_at: string;
+  /** the patch the data window starts at, e.g. "11-30-2026" */
+  patch?: string;
+  min_unix_timestamp?: number;
   window_days: number;
   counts: Record<string, number>;
   validation_sets?: ValidationSetRef[];

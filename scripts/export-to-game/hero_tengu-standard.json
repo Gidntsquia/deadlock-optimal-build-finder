@@ -1,0 +1,116 @@
+{
+  "hero_id": 20,
+  "hero_class_name": "hero_tengu",
+  "name": "Monclan Ivy",
+  "description": "Sell later: Monster Rounds (when you buy Superior Duration).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "Sell Monster Rounds when you buy Superior Duration.",
+      "width": 600,
+      "height": 175,
+      "item_ids": [
+        1548066885,
+        1009965641,
+        2356412290,
+        811521119,
+        3776945997
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "",
+      "width": 1200,
+      "height": 175,
+      "item_ids": [
+        1235347618,
+        381961617,
+        754480263,
+        968099481,
+        710436191,
+        2603935618,
+        2971868509,
+        7409189,
+        2566692615,
+        2081037738
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 240,
+      "height": 175,
+      "item_ids": [
+        1193964439,
+        2717651715
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 1531378655,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1531378655,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3642273386,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 4111222521,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1531378655,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1247583368,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1531378655,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 1247583368,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 1247583368,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 1247583368,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3642273386,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3642273386,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3642273386,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 4111222521,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 4111222521,
+      "kind": "tier2"
+    }
+  ],
+  "tags": [
+    1531378655,
+    3642273386,
+    2356412290
+  ]
+}

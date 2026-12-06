@@ -70,6 +70,7 @@ export function BuildView({
   hero,
   windowDays,
   sinceDate,
+  panelOldestDate,
   fetchedDate,
   stale,
 }: {
@@ -82,6 +83,7 @@ export function BuildView({
   hero: Pick<Hero, 'id' | 'name' | 'images' | 'abilities' | 'level_info' | 'standard_level_up_upgrades'>;
   windowDays?: number;
   sinceDate: string | null;
+  panelOldestDate?: string | null;
   fetchedDate: string | null;
   stale: boolean;
 }) {
@@ -216,7 +218,15 @@ export function BuildView({
           <button className="pill share-btn" onClick={sharePng} disabled={busy}>
             Share
           </button>
-          <Details build={build} panel={panel} heroName={hero.name} windowDays={windowDays} sinceDate={sinceDate} fetchedDate={fetchedDate} />
+          <Details
+            build={build}
+            panel={panel}
+            heroName={hero.name}
+            windowDays={windowDays}
+            sinceDate={sinceDate}
+            panelOldestDate={panelOldestDate}
+            fetchedDate={fetchedDate}
+          />
         </div>
       </div>
       <div className={['board-wrap', stale ? 'stale' : null].filter(Boolean).join(' ')} aria-busy={stale}>

@@ -14,6 +14,7 @@ export function Details({
   heroName,
   windowDays,
   sinceDate,
+  panelOldestDate,
   fetchedDate,
 }: {
   build: Build;
@@ -22,6 +23,8 @@ export function Details({
   windowDays?: number;
   /** set when this hero's data starts at a patch rather than the snapshot's rolling window */
   sinceDate?: string | null;
+  /** day of the oldest game in this hero's panel check */
+  panelOldestDate?: string | null;
   fetchedDate: string | null;
 }) {
   const reps = panel?.players.length ?? 0;
@@ -47,10 +50,19 @@ export function Details({
         <p className="source">
           {pop.kind === 'top'
             ? `From ${pop.matches.toLocaleString()} high-rank matches (Phantom and above).`
-            : `From ${pop.matches.toLocaleString()} matches, all ranks (not enough high-rank games for this hero).`}{' '}
+            : pop.kind === 'weighted'
+              ? `From ${pop.matches.toLocaleString()} matches, all ranks, with each Phantom-and-above game counted ${pop.topWeight ?? 4} times (too few high-rank games for this hero yet).`
+              : `From ${pop.matches.toLocaleString()} matches, all ranks (not enough high-rank games for this hero).`}{' '}
           {sinceDate ? `Games since the ${sinceDate} patch` : windowDays ? `Last ${windowDays} days` : ''}
           {fetchedDate ? `, data from ${fetchedDate}.` : ''}
         </p>
+        {pop.pin && (
+          <p className="pin-source">
+            {pop.pin.applied
+              ? `Built from ${pop.pin.player}'s own games first: the ${pop.pin.items} items ${pop.pin.player} bought in at least two thirds of ${pop.pin.games} games since the patch, bought when ${pop.pin.player} buys them, and ${pop.pin.player}'s ability order. The stats fill the rest.`
+              : `${pop.pin.player} has ${pop.pin.games} ${pop.pin.games === 1 ? 'game' : 'games'} on ${heroName} since the patch, too few to build from, so this build comes from the stats alone.`}
+          </p>
+        )}
         <p>
           {build.items.length} items, <span className="souls">{fmtSouls(build.totalCost)}</span>
         </p>
@@ -61,6 +73,7 @@ export function Details({
             <div className="big agreement">
               {pct(panel.agreement)} match with {reps} top {heroName} {reps === 1 ? 'player' : 'players'}
             </div>
+            {panelOldestDate && <p className="panel-oldest">Oldest game in this check: {panelOldestDate}.</p>}
             {panel.missingConsensus.length > 0 && (
               <p>
                 Not in this build:{' '}
@@ -112,16 +125,21 @@ export function Details({
             })}
             <p>
               A player's core set is every item they bought in 30% or more of their sampled games (wins count 1.5x). Match is the average over players
-              {reps > 1 ? ', weighted by how representative each player is' : ''}. The build is not made from this data. It is only checked against it.
+              {reps > 1 ? ', weighted by how representative each player is' : ''}.{' '}
+              {pop.pin?.applied
+                ? `This build is made from ${pop.pin.player}'s games first; the other players' games are only used to check it.`
+                : 'The build is not made from this data. It is only checked against it.'}
             </p>
           </>
         )}
 
         <h3>Ability order</h3>
         <p className="ability-support">
-          {support
-            ? `Most successful sequence in ${pop.abilitySequenceKind === 'top' ? 'high-rank' : 'all-rank'} data${pop.abilitySequenceItem ? ` from games where ${pop.abilitySequenceItem.name} was bought` : ''}: ${support.matches.toLocaleString()} matches, ${pct(support.winRate, 1)} win rate.`
-            : 'No sequence data. Default unlock order.'}
+          {pop.pin?.applied && support
+            ? `${pop.pin.player}'s most-used order in ${pop.pin.games} games since the patch (${pop.pin.orderGames} followed it from the first point to the last), ${pct(support.winRate, 1)} win rate.`
+            : support
+              ? `Most successful sequence in ${pop.abilitySequenceKind === 'top' ? 'high-rank' : pop.abilitySequenceKind === 'weighted' ? `all-rank data with each high-rank game counted ${pop.topWeight ?? 4} times` : 'all-rank'}${pop.abilitySequenceKind === 'weighted' ? '' : ' data'}${pop.abilitySequenceItem ? ` from games where ${pop.abilitySequenceItem.name} was bought` : ''}: ${support.matches.toLocaleString()} matches, ${pct(support.winRate, 1)} win rate.`
+              : 'No sequence data. Default unlock order.'}
         </p>
 
         <h3>Items</h3>

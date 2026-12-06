@@ -2,28 +2,28 @@
   "hero_id": 72,
   "hero_class_name": "hero_punkgoat",
   "name": "Monclan Billy",
-  "description": "Sell later: Stalker (when you buy Spirit Resilience), Bullet Resist Shredder (when you buy Mystic Expansion), Slowing Hex (when you buy Debuff Reducer).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Stalker (when you buy Greater Expansion).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Stalker when you buy Spirit Resilience.",
-      "width": 600,
+      "description": "Sell Stalker when you buy Greater Expansion.",
+      "width": 720,
       "height": 175,
       "item_ids": [
         1009965641,
         1437614329,
         1342610602,
         98582110,
-        709540378
+        709540378,
+        1235347618
       ]
     },
     {
       "name": "Mid Game",
-      "description": "Sell Bullet Resist Shredder when you buy Mystic Expansion. Sell Slowing Hex when you buy Debuff Reducer.",
-      "width": 1440,
+      "description": "",
+      "width": 1200,
       "height": 175,
       "item_ids": [
-        1235347618,
         465043967,
         1252627263,
         2971868509,
@@ -33,19 +33,16 @@
         26002154,
         2095565695,
         3776945997,
-        2447176615,
         2163598980
       ]
     },
     {
       "name": "Late Game",
       "description": "",
-      "width": 600,
+      "width": 360,
       "height": 175,
       "item_ids": [
         787198704,
-        754480263,
-        1047818222,
         800008313,
         1193964439
       ]

@@ -2,33 +2,36 @@
   "hero_id": 35,
   "hero_class_name": "hero_viscous",
   "name": "Monclan Viscous",
-  "description": "Generated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Spirit Shielding (when you buy Compress Cooldown).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
       "description": "",
-      "width": 840,
+      "width": 720,
       "height": 175,
       "item_ids": [
         1998374645,
         3077079169,
         395867183,
         690458959,
-        3074274290,
         4139877411,
-        1672893796
+        3074274290
       ]
     },
     {
       "name": "Mid Game",
-      "description": "",
-      "width": 1080,
+      "description": "Sell Spirit Shielding when you buy Compress Cooldown.",
+      "width": 1560,
       "height": 175,
       "item_ids": [
+        1672893796,
         1150006784,
-        968099481,
-        465043967,
+        3970837787,
+        3776945997,
+        112198670,
         754480263,
+        465043967,
+        968099481,
         3270001687,
         7409189,
         2121044373,
@@ -39,19 +42,26 @@
     {
       "name": "Late Game",
       "description": "",
-      "width": 600,
+      "width": 480,
       "height": 175,
       "item_ids": [
         3261353684,
         1193964439,
         2519598785,
-        343572757,
         915014646
       ]
     }
   ],
   "ability_order": [
     {
+      "ability_id": 1020817390,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 1020817390,
+      "kind": "tier1"
+    },
+    {
       "ability_id": 3247040238,
       "kind": "unlock"
     },
@@ -61,10 +71,6 @@
     },
     {
       "ability_id": 3788152387,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1020817390,
       "kind": "unlock"
     },
     {
@@ -76,12 +82,12 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 3247040238,
-      "kind": "tier3"
+      "ability_id": 1020817390,
+      "kind": "tier2"
     },
     {
       "ability_id": 1020817390,
-      "kind": "tier1"
+      "kind": "tier3"
     },
     {
       "ability_id": 3788152387,
@@ -93,14 +99,6 @@
     },
     {
       "ability_id": 3788152387,
-      "kind": "tier3"
-    },
-    {
-      "ability_id": 1020817390,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 1020817390,
       "kind": "tier3"
     },
     {
@@ -113,12 +111,16 @@
     },
     {
       "ability_id": 4206531918,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3247040238,
       "kind": "tier3"
     }
   ],
   "tags": [
+    1020817390,
     3247040238,
-    3788152387,
     1998374645
   ]
 }

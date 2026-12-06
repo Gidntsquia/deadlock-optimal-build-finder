@@ -40,7 +40,7 @@ console.log(`# ${hero.name} — ${builds.length} builds.`);
 const pop = builds[0]?.population;
 if (pop)
   console.log(
-    `population: ${pop.kind === 'top' ? `high-rank lobbies (avg badge >= ${pop.minBadge})` : 'all ranks'}, ${pop.matches.toLocaleString()} matches on the most-bought item; ability sequences from ${pop.abilitySequenceKind === 'top' ? 'high-rank' : 'all-rank'} data`,
+    `population: ${pop.kind === 'top' ? `high-rank lobbies (avg badge >= ${pop.minBadge})` : pop.kind === 'weighted' ? `all ranks, each high-rank game counted ${pop.topWeight} times` : 'all ranks'}, ${pop.matches.toLocaleString()} matches on the most-bought item; ability sequences from ${pop.abilitySequenceKind === 'top' ? 'high-rank' : pop.abilitySequenceKind === 'weighted' ? 'weighted all-rank' : 'all-rank'} data${pop.pin ? `; pinned player ${pop.pin.player}: ${pop.pin.games} games, ${pop.pin.applied ? `${pop.pin.items} items and the ability order from them` : 'too few, not used'}` : ''}`,
   );
 for (const b of builds)
   if (b.population.abilitySequenceItem) console.log(`${b.name}: ability order from games where ${b.population.abilitySequenceItem.name} was bought`);

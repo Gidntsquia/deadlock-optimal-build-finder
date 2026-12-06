@@ -300,7 +300,14 @@ export default function App({ active = true }: { active?: boolean }) {
     return `${day} ${month} ${year}`;
   };
   const fetchedDate = manifest?.fetched_at ? fmtDay(new Date(manifest.fetched_at)) : null;
-  const sinceDate = analytics?.min_unix_timestamp ? fmtDay(new Date(analytics.min_unix_timestamp * 1000)) : null;
+  // the patch by its own name (MM-DD-YYYY), as the game's patch notes title it
+  const sinceDate = analytics?.patch ?? manifest?.patch ?? (analytics?.min_unix_timestamp ? fmtDay(new Date(analytics.min_unix_timestamp * 1000)) : null);
+  // the oldest game any of this hero's panel players has in the check
+  const panelStarts = heldout
+    .filter((h) => h.data.hero_id === heroId)
+    .flatMap((h) => h.data.matches.map((m) => m.start_time ?? 0))
+    .filter((t) => t > 0);
+  const panelOldestDate = panelStarts.length ? fmtDay(new Date(Math.min(...panelStarts) * 1000)) : null;
 
   const [heroesOpen, setHeroesOpen] = useState(false);
   // display:none -> shown restarts CSS animations; drop the slide state while hidden so switching pages plays nothing
@@ -387,6 +394,7 @@ export default function App({ active = true }: { active?: boolean }) {
               hero={shownHero}
               windowDays={manifest?.window_days}
               sinceDate={sinceDate}
+              panelOldestDate={panelOldestDate}
               fetchedDate={fetchedDate}
               stale={isStale}
             />

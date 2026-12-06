@@ -2,39 +2,38 @@
   "hero_id": 64,
   "hero_class_name": "hero_drifter",
   "name": "Monclan Spirit Drifter",
-  "description": "Sell later: Stalker (when you buy Enduring Speed), Close Quarters (when you buy Hunter's Aura), Battle Vest (when you buy Duration Extender), Bullet Resist Shredder (when you buy Spirit Resilience), Healbane (when you buy Spirit Burn).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Stalker (when you buy Hunter's Aura), Close Quarters (when you buy Duration Extender), Battle Vest (when you buy Spirit Resilience), Bullet Resist Shredder (when you buy Spirit Burn).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Stalker when you buy Enduring Speed. Sell Close Quarters when you buy Hunter's Aura. Sell Battle Vest when you buy Duration Extender.",
-      "width": 720,
+      "description": "Sell Stalker when you buy Hunter's Aura. Sell Close Quarters when you buy Duration Extender. Sell Battle Vest when you buy Spirit Resilience.",
+      "width": 600,
       "height": 175,
       "item_ids": [
         1437614329,
         98582110,
         465043967,
         1342610602,
-        3074274290,
         1235347618
       ]
     },
     {
       "name": "Mid Game",
-      "description": "Sell Bullet Resist Shredder when you buy Spirit Resilience. Sell Healbane when you buy Spirit Burn.",
+      "description": "Sell Bullet Resist Shredder when you buy Spirit Burn.",
       "width": 1440,
       "height": 175,
       "item_ids": [
-        3633614685,
-        1998374645,
         2971868509,
+        3633614685,
         3399065363,
+        1998374645,
         3190916303,
         2603935618,
         26002154,
         3585132399,
         2447176615,
-        1798666702,
         1252627263,
+        1798666702,
         2481177645
       ]
     },
@@ -66,40 +65,40 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 1264175662,
-      "kind": "tier1"
-    },
-    {
       "ability_id": 1033019133,
       "kind": "unlock"
     },
     {
-      "ability_id": 1264175662,
+      "ability_id": 3120550633,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 1264175662,
+      "kind": "tier1"
     },
     {
       "ability_id": 1168182161,
       "kind": "unlock"
     },
     {
-      "ability_id": 3120550633,
+      "ability_id": 1264175662,
       "kind": "tier2"
-    },
-    {
-      "ability_id": 3120550633,
-      "kind": "tier3"
     },
     {
       "ability_id": 1033019133,
       "kind": "tier1"
     },
     {
-      "ability_id": 1264175662,
+      "ability_id": 3120550633,
       "kind": "tier3"
     },
     {
       "ability_id": 1033019133,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 1264175662,
+      "kind": "tier3"
     },
     {
       "ability_id": 1168182161,
@@ -117,6 +116,6 @@
   "tags": [
     3120550633,
     1264175662,
-    98582110
+    3190916303
   ]
 }

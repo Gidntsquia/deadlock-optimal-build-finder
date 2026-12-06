@@ -43,6 +43,7 @@ import path from 'node:path';
 
 const API = 'https://api.deadlock-api.com';
 import { detectStyles, usageOf, STYLE } from './styles.mjs';
+import { PATCH_NAME, PATCH_SINCE } from './patch.mjs';
 const ASSETS = `${API}/v1/assets`; // assets.deadlock-api.com was retired (NXDOMAIN) by 2026-09
 const OUT = path.resolve('public/data');
 // Held-out validation sets: for every active hero, VALIDATION_PLAYERS_PER_HERO top players chosen
@@ -56,6 +57,8 @@ const VALIDATION_PINS = { 19: [385814004] };
 const PIN_SCORE_FACTOR = 2;
 // Matches (matchmaking only, most recent first) fetched per selected (player, hero).
 const VALIDATION_MATCH_TARGET = 20;
+// A pinned player's build is made from his games, so take every game he has in the window (up to this many).
+const PIN_MATCH_TARGET = 100;
 // Candidate pool per hero: the top N Phantom+ players by matches on the hero in the analytics window.
 const VALIDATION_CANDIDATES = 25;
 // Filters: a candidate needs at least this many recent games on the hero ...
@@ -79,13 +82,8 @@ const HEROES_ARG = (() => {
     .map((x) => Number(x.trim()))
     .filter((x) => Number.isFinite(x));
 })();
-// The latest patch: the builds, validation sets, tier lists and corrupted stats count only games from then on. Bump
-// on a new patch. api.deadlock-api.com/v1/patches lags (on 2026-12-01 it still ended at 09-29); the Steam news feed
-// (api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1422450&feeds=steam_community_announcements) is current.
-// 11-26-2026 (hero base health -8% and hundreds of balance changes) was posted 17:21 UTC; 18:00 keeps pre-patch
-// games out. The minor 11-27, 11-29 and 11-30 updates are inside the window.
-const PATCH_NAME = '11-26-2026';
-const PATCH_SINCE = Math.floor(Date.UTC(2026, 10, 26, 18) / 1000);
+// The latest patch (scripts/patch.mjs): every game-data window below starts there, never earlier. Only the imbue
+// targets (published builds, no window) and the hidden corrupted stats (CORRUPTED_LAUNCH) are not on it.
 // 09-29-2026: corrupted items came out (corrupting was later removed; the stats stay for the hidden list)
 const CORRUPTED_LAUNCH = Math.floor(Date.UTC(2026, 8, 29, 20) / 1000);
 // Window used only by the opt-in matchup experiment (--matchups).
@@ -100,15 +98,28 @@ const ANALYTICS_ONLY = process.argv.includes('--analytics-only');
 // A 429 on match metadata can ask for an hour-long retry-after; wait at most this long, then throw so the
 // caller skips that match and moves on to the next one (there are more candidates than the target).
 const MAX_WAIT_MS = 45 * 1000;
-// Analytics window: games since the latest patch (recorded in manifest.json and in each hero's analytics file).
-let MIN_TS = PATCH_SINCE;
 const SINCE_ARG = (() => {
   const i = process.argv.indexOf('--since');
   if (i < 0) return null;
   const t = Date.parse(process.argv[i + 1] ?? '');
-  if (!Number.isFinite(t)) throw new Error(`--since: bad date ${process.argv[i + 1]}`);
-  return Math.floor(t / 1000);
+  if (!Number.isFinite(t)) {
+    console.error(`--since: bad date ${process.argv[i + 1]}`);
+    process.exit(2);
+  }
+  const ts = Math.floor(t / 1000);
+  // builds come from the latest patch only: an earlier start is refused
+  if (ts < PATCH_SINCE) {
+    console.error(
+      `--since ${process.argv[i + 1]} is before the ${PATCH_NAME} patch (${new Date(PATCH_SINCE * 1000).toISOString()}); no data from before the patch is used`,
+    );
+    process.exit(2);
+  }
+  return ts;
 })();
+// Analytics window: games since the latest patch (recorded in manifest.json and in each hero's analytics file).
+let MIN_TS = SINCE_ARG ?? PATCH_SINCE;
+// the window recorded in an older snapshot, never earlier than the patch
+const windowOf = (manifest) => SINCE_ARG ?? Math.max(PATCH_SINCE, manifest.min_unix_timestamp ?? 0);
 // Rate limit is 200 req / 60 s -> ~350 ms between requests keeps us well under.
 const SLEEP_MS = 350;
 // `--wait-limits`: on a 429, wait the full retry-after however long it is (resumable long runs).
@@ -135,29 +146,25 @@ const MATCHUPS_ARG = (() => {
 })();
 // Matchup widening ladder (plans/matchup-builds.md step 1): rung 1 is badge>=70/30d; if that rung has
 // fewer than MATCHUP_MIN_ITEMS items with >=MATCHUP_MIN_MATCHES matches against every enemy, widen to
-// all-ranks/30d; if still thin, widen to all-ranks/60d, with min_unix_timestamp clamped to not go
-// earlier than MATCHUP_LAST_PATCH_TS.
+// all-ranks/30d; if still thin, widen to all-ranks/60d. Every rung's min_unix_timestamp is clamped to
+// PATCH_SINCE, so none reaches before the latest patch.
 const MATCHUP_MIN_BADGE = 70;
 const MATCHUP_MIN_ITEMS = 60;
 const MATCHUP_MIN_MATCHES = 500;
 const MATCHUP_WIDE_DAYS = 60;
-// Best-effort floor for the widened 60-day window: we do not have a reliable "last major patch" feed
-// in this pipeline, so this is a conservative placeholder (90 days back from whenever this file is
-// read) rather than a real patch date — adjust if a real patch-date source becomes available.
-const MATCHUP_LAST_PATCH_TS = Math.floor(Date.now() / 1000) - 90 * 86400;
 
 const slimStat = (s) => ({ item_id: s.item_id, wins: s.wins, matches: s.matches });
 
 // One item-stats population (`all` + per-enemy `vs`) for one hero at a given rung.
-async function fetchMatchupPopulation(heroId, enemies, { minBadge, windowDays, clampToPatch }) {
-  let minTs = Math.floor(Date.now() / 1000) - windowDays * 86400;
-  if (clampToPatch) minTs = Math.max(minTs, MATCHUP_LAST_PATCH_TS);
+async function fetchMatchupPopulation(heroId, enemies, { minBadge, windowDays }) {
+  // never before the latest patch, whatever the rung's window
+  const minTs = Math.max(Math.floor(Date.now() / 1000) - windowDays * 86400, PATCH_SINCE);
   const badgeQ = minBadge != null ? `&min_average_badge=${minBadge}` : '';
   const q = `hero_id=${heroId}&min_unix_timestamp=${minTs}${badgeQ}`;
   const all = (await getJson(`${API}/v1/analytics/item-stats?${q}`)).map(slimStat);
   const vs = {};
   for (const e of enemies) vs[e] = (await getJson(`${API}/v1/analytics/item-stats?${q}&enemy_hero_ids=${e}`)).map(slimStat);
-  return { hero_id: heroId, population: { min_badge: minBadge ?? null, window_days: windowDays }, all, vs };
+  return { hero_id: heroId, min_unix_timestamp: minTs, population: { min_badge: minBadge ?? null, window_days: windowDays }, all, vs };
 }
 
 // Fewest items with >=MATCHUP_MIN_MATCHES against any single enemy — the binding constraint the
@@ -165,9 +172,9 @@ async function fetchMatchupPopulation(heroId, enemies, { minBadge, windowDays, c
 const matchupMinCount = (pop, enemies) => Math.min(...enemies.map((e) => (pop.vs[e] || []).filter((r) => r.matches >= MATCHUP_MIN_MATCHES).length));
 
 async function fetchMatchupsForHero(heroId, enemies) {
-  const badge70 = await fetchMatchupPopulation(heroId, enemies, { minBadge: MATCHUP_MIN_BADGE, windowDays: WINDOW_DAYS, clampToPatch: false });
+  const badge70 = await fetchMatchupPopulation(heroId, enemies, { minBadge: MATCHUP_MIN_BADGE, windowDays: WINDOW_DAYS });
   await save(`analytics/matchups/${heroId}-badge70.json`, badge70);
-  const allRanks = await fetchMatchupPopulation(heroId, enemies, { minBadge: null, windowDays: WINDOW_DAYS, clampToPatch: false });
+  const allRanks = await fetchMatchupPopulation(heroId, enemies, { minBadge: null, windowDays: WINDOW_DAYS });
   await save(`analytics/matchups/${heroId}-allranks.json`, allRanks);
 
   let chosen = badge70,
@@ -177,7 +184,7 @@ async function fetchMatchupsForHero(heroId, enemies) {
     rung = 'allranks';
   }
   if (matchupMinCount(chosen, enemies) < MATCHUP_MIN_ITEMS) {
-    const wide = await fetchMatchupPopulation(heroId, enemies, { minBadge: null, windowDays: MATCHUP_WIDE_DAYS, clampToPatch: true });
+    const wide = await fetchMatchupPopulation(heroId, enemies, { minBadge: null, windowDays: MATCHUP_WIDE_DAYS });
     await save(`analytics/matchups/${heroId}-allranks60d.json`, wide);
     chosen = wide;
     rung = 'allranks60d';
@@ -491,7 +498,7 @@ async function fetchChargeOrders(heroes) {
     const file = path.join(OUT, 'analytics', `${h.id}.json`);
     const a = JSON.parse(await readFile(file, 'utf8'));
     if (!a.top) continue;
-    const since = a.min_unix_timestamp ?? MIN_TS; // a hero refetched with --since keeps that window
+    const since = MIN_TS;
     const topQ = `hero_id=${h.id}&min_unix_timestamp=${since}&min_average_badge=${TOP_BADGE}`;
     const fetchFor = async (pop, filter, seed) => {
       const out = {};
@@ -512,6 +519,7 @@ async function fetchChargeOrders(heroes) {
       const rows = await getJson(`${API}/v1/analytics/ability-order-stats?${allQ}&include_item_ids=${id}&min_matches=5`);
       a.item_ability_order_stats[id] = [...rows].sort((x, y) => y.matches - x.matches).slice(0, 400);
     }
+    a.charge_orders_min_unix_timestamp = since;
     for (const st of a.top.styles ?? []) {
       st.item_ability_order_stats = await fetchFor(
         st,
@@ -564,7 +572,7 @@ async function fetchSellStats(heroId, items, panelIds, since = MIN_TS) {
   const rows = [...acc.values()]
     .map(({ sold_time_sum, ...a }) => ({ ...a, avg_sold_time_s: a.sold ? Math.round(sold_time_sum / a.sold) : 0 }))
     .sort((a, b) => b.buyers - a.buyers);
-  return { players, matches: matches.length, items: rows };
+  return { min_unix_timestamp: since, players, matches: matches.length, items: rows };
 }
 
 async function fetchAllSellStats(heroes, manifest) {
@@ -575,7 +583,7 @@ async function fetchAllSellStats(heroes, manifest) {
   for (const h of targets) {
     const file = path.join(OUT, `analytics/${h.id}.json`);
     const analytics = JSON.parse(await readFile(file, 'utf8'));
-    const sell = await fetchSellStats(h.id, items, panelIds, analytics.min_unix_timestamp ?? MIN_TS);
+    const sell = await fetchSellStats(h.id, items, panelIds, MIN_TS);
     console.log(
       `   ${h.name}: ${sell.players} players; sold for room in >=30%: ${
         sell.items
@@ -722,9 +730,10 @@ async function fetchAnalytics(heroes, manifest) {
     );
     await save(`analytics/${h.id}.json`, {
       hero_id: h.id,
+      patch: PATCH_NAME,
       min_unix_timestamp: MIN_TS,
       ...all,
-      top: { min_average_badge: TOP_BADGE, ...top, styles },
+      top: { min_average_badge: TOP_BADGE, min_unix_timestamp: MIN_TS, styles_min_unix_timestamp: MIN_TS, ...top, styles },
     });
   }
   manifest.counts.analytics_heroes = heroes.length;
@@ -737,20 +746,9 @@ async function selectValidationPlayers(hero, since, histories) {
     const base = `${API}/v1/analytics/scoreboards/players?hero_id=${hero.id}&min_average_badge=${TOP_BADGE}&min_unix_timestamp=${from}&limit=${VALIDATION_CANDIDATES}`;
     return [await getJson(`${base}&sort_by=matches`), await getJson(`${base}&sort_by=wins`)];
   };
-  let [byMatches, byWins] = await board(since);
-  let wins = new Map(byWins.map((r) => [r.account_id, r.value]));
-  // Right after a patch the scoreboard is empty (it needs a minimum of games per player): take the snapshot
-  // window's top players and count only their games since the patch, from their match history.
-  if (byMatches.length < VALIDATION_PLAYERS_PER_HERO && since > MIN_TS) {
-    [byMatches] = await board(MIN_TS);
-    wins = new Map();
-    for (const r of byMatches) {
-      const games = playable(await historyOf(r.account_id, histories), hero.id, since);
-      r.matches = games.length;
-      wins.set(r.account_id, games.filter((m) => m.match_result === m.player_team).length);
-    }
-    byMatches = byMatches.filter((r) => r.matches > 0);
-  }
+  // the scoreboard is only ever asked for games from the window start on (never widened to before the patch)
+  const [byMatches, byWins] = await board(since);
+  const wins = new Map(byWins.map((r) => [r.account_id, r.value]));
   const now = Date.now() / 1000;
   const cands = [];
   for (const r of byMatches) {
@@ -859,13 +857,13 @@ const playable = (hist, heroId, since) =>
     .sort((a, b) => b.start_time - a.start_time);
 
 // Step 5: the player's most recent matchmaking matches on the hero, with per-match purchases.
-async function fetchPlayerMatches(v, histories, since) {
+async function fetchPlayerMatches(v, histories, since, target = VALIDATION_MATCH_TARGET) {
   const hist = await historyOf(v.account_id, histories);
   const onHero = hist.filter((m) => m.hero_id === v.hero_id);
   const real = playable(hist, v.hero_id, since);
   const purchases = [];
   for (const m of real) {
-    if (purchases.length >= VALIDATION_MATCH_TARGET) break;
+    if (purchases.length >= target) break;
     try {
       const meta = await getJson(`${API}/v1/matches/${m.match_id}/metadata`);
       const mi = meta.match_info;
@@ -888,30 +886,37 @@ async function fetchPlayerMatches(v, histories, since) {
   return { total_hero_matches: onHero.length, matchmaking_hero_matches: real.length, matches: purchases };
 }
 
+// A pinned player's games go into the hero's analytics file as `pin`: the generator builds the hero's main build
+// from them first (items he buys in two thirds of his games, his ability order), then fills from the stats.
+async function savePin(v, data) {
+  const file = path.join(OUT, 'analytics', `${v.hero_id}.json`);
+  const analytics = JSON.parse(await readFile(file, 'utf8'));
+  analytics.pin = {
+    account_id: v.account_id,
+    player: v.player,
+    min_unix_timestamp: MIN_TS,
+    matches: data.matches.map((m) => ({ match_id: m.match_id, start_time: m.start_time, won: m.won, items: m.items })),
+  };
+  await save(`analytics/${v.hero_id}.json`, analytics);
+  console.log(`   pin: ${v.player} on ${v.hero}: ${data.matches.length} game(s) since the window start written to analytics/${v.hero_id}.json`);
+}
+
 async function fetchValidation(heroes, manifest) {
   const targets = HEROES_ARG ? heroes.filter((h) => HEROES_ARG.includes(h.id)) : heroes;
   console.log(
     `5/5 held-out top-player matches (validation only): ${targets.length} heroes x ${VALIDATION_PLAYERS_PER_HERO} players x ${VALIDATION_MATCH_TARGET} matches${SELECT_ONLY ? ' [select-only]' : ''}`,
   );
-  // a hero whose analytics were fetched with --since (a patch) is validated on games from then on only
-  const sinceOf = new Map();
-  for (const h of targets) {
-    const a = JSON.parse(await readFile(path.join(OUT, 'analytics', `${h.id}.json`), 'utf8').catch(() => '{}'));
-    sinceOf.set(h.id, SINCE_ARG ?? a.min_unix_timestamp ?? MIN_TS);
-  }
   const histories = new Map();
   const selected = [];
   // a hero just released has no scoreboard rows and no panel yet: record its first top-rank game so verify
   // can tell "too new to validate" from a broken selection
   const newHeroes = [];
   for (const h of targets) {
-    const sel = await selectValidationPlayers(h, sinceOf.get(h.id), histories);
+    const sel = await selectValidationPlayers(h, MIN_TS, histories);
     printSelection(h, sel);
     selected.push(...sel);
     if (!sel.length) {
-      const games = await getJson(
-        `${API}/v1/matches/metadata?hero_ids=${h.id}&min_average_badge=${TOP_BADGE}&min_unix_timestamp=${sinceOf.get(h.id)}&limit=100`,
-      );
+      const games = await getJson(`${API}/v1/matches/metadata?hero_ids=${h.id}&min_average_badge=${TOP_BADGE}&min_unix_timestamp=${MIN_TS}&limit=100`);
       const first = Math.min(...games.map((m) => Date.parse(m.start_time.replace(' ', 'T') + 'Z') / 1000));
       if (Number.isFinite(first)) newHeroes.push({ hero_id: h.id, hero: h.name, first_game: first });
     }
@@ -919,9 +924,11 @@ async function fetchValidation(heroes, manifest) {
   if (SELECT_ONLY) return;
   const entries = [];
   for (const v of selected) {
-    const data = await fetchPlayerMatches(v, histories, sinceOf.get(v.hero_id));
+    const pinned = !!v.selection?.pinned;
+    const data = await fetchPlayerMatches(v, histories, MIN_TS, pinned ? PIN_MATCH_TARGET : VALIDATION_MATCH_TARGET);
     const file = `validation/${v.account_id}-${v.hero_id}.json`;
-    await save(file, { ...v, ...data });
+    await save(file, { ...v, min_unix_timestamp: MIN_TS, ...data });
+    if (pinned) await savePin(v, data);
     entries.push({ ...v, file, matches: data.matches.length });
   }
   const targetIds = new Set(targets.map((h) => h.id));
@@ -942,7 +949,7 @@ async function main() {
   if (VALIDATION_ONLY) {
     const manifest = JSON.parse(await readFile(path.join(OUT, 'manifest.json'), 'utf8'));
     const heroes = JSON.parse(await readFile(path.join(OUT, 'heroes.json'), 'utf8'));
-    MIN_TS = manifest.min_unix_timestamp;
+    MIN_TS = windowOf(manifest);
     await fetchValidation(heroes, manifest);
     if (!SELECT_ONLY) await save('manifest.json', manifest);
     return;
@@ -954,7 +961,7 @@ async function main() {
   if (process.argv.includes('--hero-stats-only')) {
     const manifest = JSON.parse(await readFile(path.join(OUT, 'manifest.json'), 'utf8'));
     const heroes = JSON.parse(await readFile(path.join(OUT, 'heroes.json'), 'utf8'));
-    MIN_TS = manifest.min_unix_timestamp;
+    MIN_TS = windowOf(manifest);
     await fetchHeroStats(heroes);
     await fetchItemStats();
     return;
@@ -962,7 +969,7 @@ async function main() {
   if (ANALYTICS_ONLY) {
     const manifest = JSON.parse(await readFile(path.join(OUT, 'manifest.json'), 'utf8'));
     const heroes = JSON.parse(await readFile(path.join(OUT, 'heroes.json'), 'utf8'));
-    MIN_TS = SINCE_ARG ?? manifest.min_unix_timestamp; // keep the same window as the rest of the snapshot unless --since
+    MIN_TS = windowOf(manifest); // keep the same window as the rest of the snapshot unless --since
     manifest.analytics_fetched_at = new Date().toISOString();
     await fetchAnalytics(heroes, manifest);
     await fetchChargeOrders(heroes);
@@ -982,7 +989,7 @@ async function main() {
   if (process.argv.includes('--charge-orders-only')) {
     const manifest = JSON.parse(await readFile(path.join(OUT, 'manifest.json'), 'utf8'));
     const heroes = JSON.parse(await readFile(path.join(OUT, 'heroes.json'), 'utf8'));
-    MIN_TS = manifest.min_unix_timestamp;
+    MIN_TS = windowOf(manifest);
     await fetchChargeOrders(heroes);
     manifest.charge_orders_fetched_at = new Date().toISOString();
     await save('manifest.json', manifest);
@@ -1007,13 +1014,14 @@ async function main() {
   if (process.argv.includes('--sell-stats-only')) {
     const manifest = JSON.parse(await readFile(path.join(OUT, 'manifest.json'), 'utf8'));
     const heroes = JSON.parse(await readFile(path.join(OUT, 'heroes.json'), 'utf8'));
-    MIN_TS = manifest.min_unix_timestamp;
+    MIN_TS = windowOf(manifest);
     await fetchAllSellStats(heroes, manifest);
     await save('manifest.json', manifest);
     return;
   }
   const manifest = {
     fetched_at: new Date().toISOString(),
+    patch: PATCH_NAME,
     min_unix_timestamp: MIN_TS,
     window_days: Math.round((Date.now() / 1000 - MIN_TS) / 86400),
     counts: {},

@@ -2,51 +2,48 @@
   "hero_id": 16,
   "hero_class_name": "hero_nano",
   "name": "Monclan Calico",
-  "description": "Sell later: Stalker (when you buy Mystic Vulnerability).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Close Quarters (when you buy Compress Cooldown).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Stalker when you buy Mystic Vulnerability.",
-      "width": 720,
+      "description": "Sell Close Quarters when you buy Compress Cooldown.",
+      "width": 840,
       "height": 175,
       "item_ids": [
         1437614329,
         98582110,
         465043967,
-        1342610602,
         3074274290,
+        1342610602,
+        1976391348,
         3399065363
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 840,
+      "width": 720,
       "height": 175,
       "item_ids": [
-        1976391348,
         3190916303,
-        26002154,
         2447176615,
         2481177645,
         1252627263,
+        26002154,
         3731635960
       ]
     },
     {
       "name": "Late Game",
       "description": "",
-      "width": 960,
+      "width": 600,
       "height": 175,
       "item_ids": [
-        2095565695,
         3812615317,
         7409189,
-        380806748,
         2081037738,
-        800008313,
-        3261353684,
-        2519598785
+        380806748,
+        3261353684
       ]
     }
   ],

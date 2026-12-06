@@ -7,6 +7,7 @@ import { mkdirSync, readdirSync, existsSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 
 const HERO_COUNT = JSON.parse(readFileSync('public/data/heroes.json', 'utf8')).length;
+const PATCH = JSON.parse(readFileSync('public/data/manifest.json', 'utf8')).patch;
 const URL0 = 'http://localhost:4173/';
 const SHOT_DIR = process.env.SHOT_DIR || 'screenshots';
 mkdirSync(SHOT_DIR, { recursive: true });
@@ -254,6 +255,11 @@ try {
         (await page.$$('.details .panel-table tbody tr')).length >= 1 &&
         badges === tiles,
       text.slice(0, 120),
+    );
+    check(
+      'details: names the patch the games come from and the oldest game in the panel check',
+      text.includes(`Games since the ${PATCH} patch`) && /Oldest game in this check: \d{1,2} \w{3} \d{4}\./.test(text),
+      `want "Games since the ${PATCH} patch"; got "${/Games since[^,.]*/.exec(text)?.[0] ?? ''}", "${/Oldest game[^.]*/.exec(text)?.[0] ?? ''}"`,
     );
     check('details: no line mentions corrupting items (corruption hidden)', !/corrupt/i.test(text), /corrupt/i.exec(text)?.input.slice(0, 80) ?? '');
     await snap({ path: shot('details-desktop.png') });
@@ -652,6 +658,27 @@ try {
       );
       check(`${styleHero}: second style tab changes the build and adds style= to the URL`, new URL(page.url()).searchParams.has('style'), page.url());
     } else check('a hero with a second style tab', false, `${pills.length} style tabs on ${styleHero}`);
+  }
+
+  // ---- Shiv is built from the pinned player's games: Details says which case applied and how many games he has ----
+  {
+    await gotoHero('shiv');
+    await settled('Shiv');
+    await page.focus('.details-btn');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.details');
+    const pin = (await page.$('.details .pin-source')) ? await page.$eval('.details .pin-source', (e) => e.innerText) : '';
+    const row = (await page.$('.details .panel-table tr[data-pinned="true"]'))
+      ? await page.$eval('.details .panel-table tr[data-pinned="true"]', (e) => e.innerText)
+      : '';
+    check(
+      'Shiv details: says whether the build was made from the pinned player and his game count; he is the main check in the panel',
+      (/Built from .+ own games first: the \d+ items .+ \d+ games since the patch/.test(pin) || /has \d+ games? on Shiv since the patch, too few/.test(pin)) &&
+        /main check/.test(row),
+      `"${pin.slice(0, 140)}" | row "${row.replace(/\s+/g, ' ')}"`,
+    );
+    await snap({ path: shot('shiv-details-desktop.png') });
+    await closeDetails();
   }
 
   // ---- fit sample: a few heroes x every style x both desktop sizes (1440 covers the ability grid too) ----

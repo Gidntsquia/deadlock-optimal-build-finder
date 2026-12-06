@@ -48,7 +48,9 @@ Static React app that generates Deadlock hero builds in the browser from a local
 
 - `src/generator/`, `src/validation/` — build scoring and panel validation. UI work must not change them.
 - `src/components/` — UI. `src/export/png.ts` — canvas share image.
-- `public/data/` — snapshot written by `npm run fetch-data` (~3 min, ~16 MB), games since `PATCH_SINCE` in `scripts/fetch-data.mjs` (bump it and `PATCH_NAME` on a new patch; find patches in the Steam news feed, `ISteamNews/GetNewsForApp/v2/?appid=1422450`, because deadlock-api's `/v1/patches` lags). Long refetches: `--wait-limits` waits out the API's hourly 429s. Images and most data are not in git.
+- `public/data/` — snapshot written by `npm run fetch-data` (~3 min, ~16 MB), games since `PATCH_SINCE` in `scripts/patch.mjs` (bump it and `PATCH_NAME` on a new patch; every window in fetch-data starts there, no per-hero overrides, `--since` earlier exits 2, each data file records its `min_unix_timestamp` and `npm run verify` fails on anything older; find patches in the Steam news feed, `ISteamNews/GetNewsForApp/v2/?appid=1422450`, because deadlock-api's `/v1/patches` lags). Long refetches: `--wait-limits` waits out the API's hourly 429s. Images and most data are not in git.
+- Rank mix: a hero under the 500 item / 200 sequence Phantom+ thresholds uses all ranks with each Phantom+ game counted `TOP_GAME_WEIGHT` (4) times (`choosePopulation` in `src/generator/build.ts`, kind `weighted`).
+- Pinned player (`VALIDATION_PINS` in fetch-data, Mikaels on Shiv): his patch games are saved as `pin` in `analytics/<hero>.json` by the validation step (`--analytics-only` rewrites the file without it; run `--validation-only --heroes 19` after). `src/generator/pin.ts` seeds the main build with his two-thirds items and his ability order; under 2 games the build is the stats build.
 - `scripts/` — data fetch, tuning, CLI, `browser-check.mjs`, `ui-lint.mjs`.
 - `screenshots/` and `plans/` are gitignored. Evidence that must be reviewed goes under `docs/`
   (`docs/ui/before/`, `docs/ui/after/`, `docs/ui/DESIGN.md`, `docs/build-board.png`).

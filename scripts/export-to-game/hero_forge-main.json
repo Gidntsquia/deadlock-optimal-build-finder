@@ -2,11 +2,11 @@
   "hero_id": 8,
   "hero_class_name": "hero_forge",
   "name": "Monclan Spirit McGinnis",
-  "description": "Sell later: Monster Rounds (when you buy Extra Spirit), Intensifying Magazine (when you buy Compress Cooldown).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Monster Rounds (when you buy Compress Cooldown), Intensifying Magazine (when you buy Stamina Mastery).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Monster Rounds when you buy Extra Spirit. Sell Intensifying Magazine when you buy Compress Cooldown.",
+      "description": "Sell Monster Rounds when you buy Compress Cooldown. Sell Intensifying Magazine when you buy Stamina Mastery.",
       "width": 600,
       "height": 175,
       "item_ids": [
@@ -24,7 +24,6 @@
       "height": 175,
       "item_ids": [
         3399065363,
-        1925087134,
         3970837787,
         754480263,
         1102081447,
@@ -34,8 +33,9 @@
         2081037738,
         968099481,
         380806748,
+        7409189,
         787198704,
-        7409189
+        334300056
       ]
     },
     {
@@ -45,10 +45,10 @@
       "height": 175,
       "item_ids": [
         3005970438,
-        1193964439,
         3261353684,
-        2519598785,
-        493591231
+        1193964439,
+        493591231,
+        2519598785
       ]
     }
   ],
@@ -112,15 +112,11 @@
     {
       "ability_id": 2142734020,
       "kind": "tier2"
-    },
-    {
-      "ability_id": 2142734020,
-      "kind": "tier3"
     }
   ],
   "tags": [
     3133377790,
     2142734020,
-    2081037738
+    3776945997
   ]
 }

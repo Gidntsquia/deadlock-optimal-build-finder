@@ -64,12 +64,12 @@ function defaultDescription(build: Build, corruptOrder: string[]): string {
     sells.length ? `Sell later: ${sells.join(', ')}.` : null,
     corruptOrder.length ? `Corrupt at the Broker, in order: ${corruptOrder.join(', ')}.` : null,
   ].filter(Boolean);
-  return (
-    (notes.length ? notes.join('\n') + '\n\n' : '') +
-    'Generated from aggregate high-rank match stats: items and abilities are scored by usage rate and ' +
-    'win rate, then assembled into a buy order.\n\n' +
-    "Created with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder."
-  );
+  const pin = build.population.pin;
+  const source = pin?.applied
+    ? `Follows ${pin.player}'s own games since the patch first (${pin.games} games: the items bought in two thirds of them and the ability order); ` +
+      'high-rank match stats fill the rest.\n\n'
+    : 'Generated from aggregate high-rank match stats: items and abilities are scored by usage rate and ' + 'win rate, then assembled into a buy order.\n\n';
+  return (notes.length ? notes.join('\n') + '\n\n' : '') + source + "Created with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.";
 }
 
 // Tags the build with the ids of its most important abilities and item, verified against real

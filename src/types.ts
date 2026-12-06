@@ -124,19 +124,34 @@ export interface AnalyticsPopulation {
 /** Aggregate analytics for one hero: all ranks, plus (optionally) the high-rank population. */
 export interface HeroAnalytics extends AnalyticsPopulation {
   hero_id: number;
-  /** start of this hero's data window (unix s); set when it was refetched from a patch on (fetch-data --since) */
+  /** the patch the data window starts at, e.g. "11-30-2026" */
+  patch?: string;
+  /** start of the data window (unix s): the latest patch. Item stats, ability sequences and pair stats use it. */
   min_unix_timestamp?: number;
+  /** window start the charge-item sequences were fetched with */
+  charge_orders_min_unix_timestamp?: number;
+  /** a pinned player's own games since the patch; the main build is made from them first (src/generator/pin.ts) */
+  pin?: PinGames;
   /** all-rank charge-item ability sequences, used when high-rank sequences are too thin */
   item_ability_order_stats?: ItemAbilityOrderStats;
   top?: AnalyticsPopulation & {
     min_average_badge: number;
+    min_unix_timestamp?: number;
+    styles_min_unix_timestamp?: number;
     styles?: StylePopulation[];
     item_ability_order_stats?: ItemAbilityOrderStats;
-    sell_stats?: { players: number; matches: number; items: SellStat[] };
+    sell_stats?: { min_unix_timestamp?: number; players: number; matches: number; items: SellStat[] };
   };
   corrupted?: { since_unix_timestamp: number; min_duration_s: number; items: CorruptedStat[] };
   /** which ability the hero's most favorited published builds put each imbue item on (fetchImbueTargets) */
   imbue_targets?: { builds: number; items: { item_id: number; targets: { ability_id: number; builds: number }[] }[] };
+}
+/** One player's games on a hero since the patch, as written by fetch-data for a pinned player. */
+export interface PinGames {
+  account_id: number;
+  player: string;
+  min_unix_timestamp: number;
+  matches: { match_id: number; start_time: number; won: boolean; items: { item_id: number; game_time_s: number; sold_time_s: number }[] }[];
 }
 /** Corrupted vs normal copies of one item for a hero, all ranks, games that lasted min_duration_s+ (fetchCorruptedStats). */
 export interface CorruptedStat {
@@ -167,10 +182,15 @@ export interface StylePopulation {
 export type ItemAbilityOrderStats = Record<string, AbilityOrderStat[]>;
 /** Which aggregate population a build was generated from. */
 export interface BuildPopulation {
-  kind: 'top' | 'all';
+  /** 'weighted': all ranks since the patch with each high-rank game counted `topWeight` times (too few high-rank games) */
+  kind: 'top' | 'all' | 'weighted';
   minBadge: number | null;
   matches: number;
-  abilitySequenceKind: 'top' | 'all';
+  abilitySequenceKind: 'top' | 'all' | 'weighted';
+  /** how many times a high-rank game counts in a 'weighted' mix */
+  topWeight?: number;
+  /** set on a pinned hero's main build: whether his games were used (2+ games) and how many he has since the patch */
+  pin?: { player: string; games: number; applied: boolean; items: number; orderGames: number };
   /** set when the ability order comes from only the games where this charge item was bought */
   abilitySequenceItem?: Item;
   /** set when the hero has more than one established build style and this build is one of them */

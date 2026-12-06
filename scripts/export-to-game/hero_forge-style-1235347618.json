@@ -2,37 +2,38 @@
   "hero_id": 8,
   "hero_class_name": "hero_forge",
   "name": "Monclan Weapon McGinnis",
-  "description": "Sell later: Monster Rounds (when you buy Mystic Expansion), Intensifying Magazine (when you buy Spirit Resilience).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Monster Rounds (when you buy Mystic Expansion), Intensifying Magazine (when you buy Berserker), Battle Vest (when you buy Spirit Resilience).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Monster Rounds when you buy Mystic Expansion. Sell Intensifying Magazine when you buy Spirit Resilience.",
+      "description": "Sell Monster Rounds when you buy Mystic Expansion. Sell Intensifying Magazine when you buy Berserker. Sell Battle Vest when you buy Spirit Resilience.",
       "width": 720,
       "height": 175,
       "item_ids": [
         1009965641,
         2407033488,
         1548066885,
-        1235347618,
         668299740,
+        1235347618,
         4104549924
       ]
     },
     {
       "name": "Mid Game",
       "description": "",
-      "width": 1320,
+      "width": 1440,
       "height": 175,
       "item_ids": [
-        84321454,
         3776945997,
+        84321454,
         3399065363,
-        3403085434,
         2447176615,
         499683006,
+        3403085434,
         2603935618,
         2081037738,
         754480263,
+        787198704,
         2463960640,
         3919289022
       ]
@@ -43,9 +44,9 @@
       "width": 360,
       "height": 175,
       "item_ids": [
-        787198704,
-        3005970438,
-        2163598980
+        1414319208,
+        2163598980,
+        3005970438
       ]
     }
   ],
@@ -109,10 +110,6 @@
     {
       "ability_id": 2142734020,
       "kind": "tier2"
-    },
-    {
-      "ability_id": 2142734020,
-      "kind": "tier3"
     }
   ],
   "tags": [

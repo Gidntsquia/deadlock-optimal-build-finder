@@ -45,8 +45,12 @@ npm test                     # The checks plus a browser run of the whole UI
 
 ## Features 🔬
 
-- A build for each of the 40 heroes, using Phantom+ games since the latest patch.
-  Heroes that don't have enough high-rank data use all ranks.
+- A build for each of the 42 heroes, using only Phantom+ games since the latest
+  patch (11-30-2026). No older game is used anywhere, and `npm run verify` checks it.
+  A hero without enough high-rank data uses all ranks since the patch, with each
+  Phantom+ game counted 4 times.
+- Shiv's main build is made from top player Mikaels' own games since the patch
+  first; the stats fill the rest.
 - Heroes with more than one established way to play (for example weapon and spirit
   Abrams) get one build per style, with a switch at the top of the build.
 - Items are ordered by the average time players buy them at.
@@ -56,7 +60,7 @@ npm test                     # The checks plus a browser run of the whole UI
 - The Details button lists the numbers behind the build: games, win rates, buy
   rates and the score for each item.
 - Each build is checked against a panel of up to 5 top players on that hero. The
-  panel agreement is 76% median across heroes (80% for Infernus), and Details
+  panel agreement is 77% median across heroes (75% for Infernus), and Details
   lists the core items the panel buys that the build is missing.
 - Builds can be shared as an image.
 - No backend, everything runs in the browser.

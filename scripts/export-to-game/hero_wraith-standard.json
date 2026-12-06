@@ -2,24 +2,25 @@
   "hero_id": 7,
   "hero_class_name": "hero_wraith",
   "name": "Monclan Wraith",
-  "description": "Sell later: Monster Rounds (when you buy Toxic Bullets), Extra Health (when you buy Cheat Death).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Monster Rounds (when you buy Ricochet), Extra Health (when you buy Spirit Lifesteal), Battle Vest (when you buy Toxic Bullets), Spirit Shielding (when you buy Cheat Death).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Monster Rounds when you buy Toxic Bullets. Sell Extra Health when you buy Cheat Death.",
-      "width": 480,
+      "description": "Sell Monster Rounds when you buy Ricochet. Sell Extra Health when you buy Spirit Lifesteal. Sell Battle Vest when you buy Toxic Bullets.",
+      "width": 600,
       "height": 175,
       "item_ids": [
         1009965641,
         84321454,
         3633614685,
+        1235347618,
         668299740
       ]
     },
     {
       "name": "Mid Game",
-      "description": "",
-      "width": 1080,
+      "description": "Sell Spirit Shielding when you buy Cheat Death.",
+      "width": 1200,
       "height": 175,
       "item_ids": [
         811521119,
@@ -30,7 +31,8 @@
         1292979587,
         3731635960,
         710436191,
-        7409189
+        7409189,
+        1144549437
       ]
     },
     {

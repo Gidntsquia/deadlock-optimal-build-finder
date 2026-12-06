@@ -22,14 +22,15 @@
     {
       "name": "Mid Game",
       "description": "",
-      "width": 720,
+      "width": 840,
       "height": 175,
       "item_ids": [
         1672893796,
         334300056,
         3731635960,
-        2121044373,
         1144549437,
+        2121044373,
+        4104549924,
         3696726732
       ]
     },
@@ -39,12 +40,12 @@
       "width": 720,
       "height": 175,
       "item_ids": [
-        2519598785,
         4075861416,
+        2519598785,
         343572757,
         380806748,
-        3261353684,
-        1193964439
+        1193964439,
+        3261353684
       ]
     }
   ],
@@ -70,35 +71,31 @@
       "kind": "tier2"
     },
     {
-      "ability_id": 1233782561,
-      "kind": "tier1"
-    },
-    {
       "ability_id": 3379486147,
       "kind": "unlock"
-    },
-    {
-      "ability_id": 1233782561,
-      "kind": "tier2"
     },
     {
       "ability_id": 193508101,
       "kind": "tier3"
     },
     {
-      "ability_id": 2398133749,
+      "ability_id": 1233782561,
       "kind": "tier1"
-    },
-    {
-      "ability_id": 2398133749,
-      "kind": "tier2"
-    },
-    {
-      "ability_id": 2398133749,
-      "kind": "tier3"
     },
     {
       "ability_id": 1233782561,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2398133749,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 2398133749,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 2398133749,
       "kind": "tier3"
     },
     {
@@ -108,6 +105,10 @@
     {
       "ability_id": 3379486147,
       "kind": "tier2"
+    },
+    {
+      "ability_id": 3379486147,
+      "kind": "tier3"
     }
   ],
   "tags": [

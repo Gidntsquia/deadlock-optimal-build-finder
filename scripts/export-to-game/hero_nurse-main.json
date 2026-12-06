@@ -1,0 +1,119 @@
+{
+  "hero_id": 87,
+  "hero_class_name": "hero_nurse",
+  "name": "Monclan Weapon Nurse Harrow",
+  "description": "Sell later: Extra Regen (when you buy Duration Extender), Mystic Expansion (when you buy Cheat Death).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "categories": [
+    {
+      "name": "Early Game",
+      "description": "Sell Extra Regen when you buy Duration Extender. Sell Mystic Expansion when you buy Cheat Death.",
+      "width": 720,
+      "height": 175,
+      "item_ids": [
+        2829638276,
+        754480263,
+        1548066885,
+        4139877411,
+        2356412290,
+        3977876567
+      ]
+    },
+    {
+      "name": "Mid Game",
+      "description": "",
+      "width": 1320,
+      "height": 175,
+      "item_ids": [
+        1672893796,
+        2566692615,
+        84321454,
+        112198670,
+        1150006784,
+        3776945997,
+        3696726732,
+        968099481,
+        1644605047,
+        7409189,
+        2951612397
+      ]
+    },
+    {
+      "name": "Late Game",
+      "description": "",
+      "width": 360,
+      "height": 175,
+      "item_ids": [
+        2717651715,
+        3361811174,
+        1427630806
+      ]
+    }
+  ],
+  "ability_order": [
+    {
+      "ability_id": 267712790,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 267712790,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 267712790,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "unlock"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 683490631,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "tier1"
+    },
+    {
+      "ability_id": 267712790,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "tier2"
+    },
+    {
+      "ability_id": 3621314027,
+      "kind": "tier3"
+    },
+    {
+      "ability_id": 3427093887,
+      "kind": "tier2"
+    }
+  ],
+  "tags": [
+    267712790,
+    683490631,
+    2356412290
+  ]
+}

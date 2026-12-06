@@ -2,48 +2,48 @@
   "hero_id": 80,
   "hero_class_name": "hero_werewolf",
   "name": "Monclan Silver",
-  "description": "Sell later: Restorative Shot (when you buy Debuff Reducer), Stalker (when you buy Berserker), Spirit Shielding (when you buy Superior Duration).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Restorative Shot (when you buy Spirit Resilience), Stalker (when you buy Debuff Reducer), Spirit Shielding (when you buy Berserker).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Restorative Shot when you buy Debuff Reducer. Sell Stalker when you buy Berserker.",
-      "width": 480,
+      "description": "Sell Restorative Shot when you buy Spirit Resilience. Sell Stalker when you buy Debuff Reducer.",
+      "width": 600,
       "height": 175,
       "item_ids": [
         3862866912,
         1437614329,
         98582110,
-        1342610602
+        1342610602,
+        1235347618
       ]
     },
     {
       "name": "Mid Game",
-      "description": "Sell Spirit Shielding when you buy Superior Duration.",
+      "description": "Sell Spirit Shielding when you buy Berserker.",
       "width": 1200,
       "height": 175,
       "item_ids": [
-        1235347618,
         1976391348,
         112198670,
         393974127,
         2603935618,
-        1252627263,
         2481177645,
+        1252627263,
         3270001687,
         3791587546,
+        2447176615,
         2095565695
       ]
     },
     {
       "name": "Late Game",
       "description": "",
-      "width": 600,
+      "width": 480,
       "height": 175,
       "item_ids": [
         2163598980,
         1047818222,
         1414319208,
-        2717651715,
         3357231760
       ]
     }
@@ -62,16 +62,12 @@
       "kind": "unlock"
     },
     {
-      "ability_id": 3983754897,
-      "kind": "unlock"
-    },
-    {
-      "ability_id": 1385849824,
-      "kind": "tier2"
-    },
-    {
       "ability_id": 2717130900,
       "kind": "tier1"
+    },
+    {
+      "ability_id": 3983754897,
+      "kind": "unlock"
     },
     {
       "ability_id": 515791019,
@@ -82,23 +78,27 @@
       "kind": "tier1"
     },
     {
+      "ability_id": 515791019,
+      "kind": "tier2"
+    },
+    {
       "ability_id": 2717130900,
       "kind": "tier2"
     },
     {
       "ability_id": 515791019,
-      "kind": "tier2"
+      "kind": "tier3"
     },
     {
-      "ability_id": 515791019,
+      "ability_id": 2717130900,
       "kind": "tier3"
     },
     {
       "ability_id": 1385849824,
-      "kind": "tier3"
+      "kind": "tier2"
     },
     {
-      "ability_id": 2717130900,
+      "ability_id": 1385849824,
       "kind": "tier3"
     },
     {
@@ -108,10 +108,6 @@
     {
       "ability_id": 3983754897,
       "kind": "tier2"
-    },
-    {
-      "ability_id": 3983754897,
-      "kind": "tier3"
     }
   ],
   "tags": [

@@ -20,10 +20,11 @@
     {
       "name": "Mid Game",
       "description": "Sell Bullet Resist Shredder when you buy Bullet Lifesteal.",
-      "width": 1440,
+      "width": 1560,
       "height": 175,
       "item_ids": [
         2971868509,
+        84321454,
         1763073141,
         3331811235,
         4139877411,
@@ -33,20 +34,18 @@
         1548066885,
         3731635960,
         2356412290,
-        1414025773,
-        334300056
+        334300056,
+        1770441818
       ]
     },
     {
       "name": "Late Game",
       "description": "",
-      "width": 480,
+      "width": 240,
       "height": 175,
       "item_ids": [
-        1770441818,
         2678489038,
-        499683006,
-        1055679805
+        499683006
       ]
     }
   ],

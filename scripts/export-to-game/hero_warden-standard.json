@@ -2,11 +2,11 @@
   "hero_id": 25,
   "hero_class_name": "hero_warden",
   "name": "Monclan Warden",
-  "description": "Sell later: Monster Rounds (when you buy Spirit Resilience), Battle Vest (when you buy Spirit Lifesteal), Bullet Resist Shredder (when you buy Toxic Bullets).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
+  "description": "Sell later: Monster Rounds (when you buy Toxic Bullets), Battle Vest (when you buy Spirit Lifesteal).\n\nGenerated from aggregate high-rank match stats: items and abilities are scored by usage rate and win rate, then assembled into a buy order.\n\nCreated with Claude's help via github.com/GidntSquia/deadlock-optimal-build-finder.",
   "categories": [
     {
       "name": "Early Game",
-      "description": "Sell Monster Rounds when you buy Spirit Resilience. Sell Battle Vest when you buy Spirit Lifesteal.",
+      "description": "Sell Monster Rounds when you buy Toxic Bullets. Sell Battle Vest when you buy Spirit Lifesteal.",
       "width": 1080,
       "height": 175,
       "item_ids": [
@@ -23,8 +23,8 @@
     },
     {
       "name": "Mid Game",
-      "description": "Sell Bullet Resist Shredder when you buy Toxic Bullets.",
-      "width": 1320,
+      "description": "",
+      "width": 1200,
       "height": 175,
       "item_ids": [
         84321454,
@@ -33,7 +33,6 @@
         2447176615,
         3403085434,
         2971868509,
-        1150006784,
         3919289022,
         968099481,
         2163598980,
@@ -46,8 +45,8 @@
       "width": 480,
       "height": 175,
       "item_ids": [
-        876563814,
         3696726732,
+        876563814,
         2226497419,
         2519598785
       ]
