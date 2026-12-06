@@ -1678,11 +1678,6 @@ button.tile:hover {
   height: 16px;
   flex: none;
 }
-.nav-link .nav-out {
-  width: 12px;
-  height: 12px;
-  margin-left: -4px;
-}
 .nav-link:hover {
   background: var(--room2);
 }
@@ -1700,8 +1695,7 @@ button.tile:hover {
     padding: 0 8px;
   }
   .nav-name,
-  .nav-credit,
-  .nav-out {
+  .nav-credit {
     display: none;
   }
   .nav-brand {

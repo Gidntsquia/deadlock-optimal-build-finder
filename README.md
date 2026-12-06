@@ -17,8 +17,7 @@ the recent games of the top players on that hero so you can see how close it get
 There's also a tier list page that ranks heroes and items by
 high-rank win rate. Corrupted items are hidden everywhere (builds, Details, share image,
 tier list, exported in-game builds) since the game removed corrupting; the code stays,
-behind `SHOW_CORRUPTION` in `src/features.ts`, in case it comes back. The Street Brawl link in the top bar goes to the companion project,
-[deadlock-street-brawl-helper](https://github.com/Gidntsquia/deadlock-street-brawl-helper).
+behind `SHOW_CORRUPTION` in `src/features.ts`, in case it comes back.
 
 ## Quickstart 🚀
 

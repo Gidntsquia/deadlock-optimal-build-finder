@@ -956,7 +956,6 @@ try {
       return {
         labels: links.map((a) => a.textContent.trim()),
         current: links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.textContent.trim()),
-        brawl: links[2]?.getAttribute('href'),
         name: document.querySelector('.nav-name')?.textContent,
         logo: logo?.getAttribute('src'),
         logoOk: !!logo && logo.complete && logo.naturalWidth > 0,
@@ -966,8 +965,8 @@ try {
       };
     });
     check(
-      'nav (build page): logo, name, 3 entries with icons, Build Finder current',
-      nav.labels.join('|') === 'Build Finder|Tier List|Street Brawl' &&
+      'nav (build page): logo, name, 2 entries with icons, Build Finder current',
+      nav.labels.join('|') === 'Build Finder|Tier List' &&
         nav.current.join() === 'Build Finder' &&
         nav.icons &&
         nav.name === 'Deadlock Builds' &&
@@ -977,7 +976,6 @@ try {
         nav.h > 0,
       JSON.stringify(nav),
     );
-    check('nav: Street Brawl links to its own site', nav.brawl === 'https://gidntsquia.github.io/deadlock-street-brawl-helper/', nav.brawl);
     await snap({ path: shot('nav-build-desktop.png') });
   }
   await page.evaluate(() => (window.__noReload = true));
